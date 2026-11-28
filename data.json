@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-11-28T22:21:49Z",
+  "lastUpdated": "2026-11-28T23:02:03Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 67,
@@ -101157,6 +101157,18 @@
       "createdDate": "2026-11-29",
       "completedDate": null,
       "notes": "[ADMIN-PANEL same-run check, dev, 2026-11-28T22:21:43Z] BUILT on development 7d3770af5 (Services/AdminSubscriptionFocus.cs + 9 tests, AdminController GetAllSubscriptions params, adminService, pages/Subscriptions.tsx FOCUS_TABS). Tests 1587 passed / 10 skipped (skips are other departments' tests), tsc 5.4.5 src 0 + planted control. Dev deploy run 46194992762 success: dev api container created 22:10:34Z; admin.dev bundle main.56ede729.js -> main.446b2516.js with trial-focus-tabs 1, trial-focus-day-input 1, trial-focus-note 1, absent-marker control 0. API on Postgres vs an independent SQL, subscription id sets equal, 0 mismatches: connected today 1, yesterday 1, on 28 Nov 1, never connected 221, trial ends in 2 days 4 (in 60 days 16), auto-renew off 3, connection errors 17 (independent SQL copy of the phone-side rule) and 17 of 17 of those rows show a 30-day network count above 0 in their own cell; controls: no filter 237 = 237, future day 0. As the page asks (trial=true, real people): tab number = list total = rows for all 8 tabs (all 11, today 1, never 7, errors 1, others 0). Local preview with made-up data at 1280 px: 8 tabs in 2 rows, each number = the list ('30' -> '1-25 of 30'), Connection errors rows all above 0, Never connected rows all 0 connections, a picked day shows 'Connected on 25/11/2026', Back from a profile returns to the same tab and row (scroll 1841 = 1841); trials table 1146 -> 972 px in a 972 px box. NOT DONE: nothing on production; admin.dev with a signed-in person. SHIP NOTE: this commit edits lines that xd-3408 (d10392e81 + e360c9d78, 'N days free / first charge on', card row 1014, CEO yes noted by the servers session) added - cherry-pick those two first, then 7d3770af5; server + admin build. LEFT: CEO YES to ship. || "
+    },
+    {
+      "id": "xd-3434",
+      "from": "[DEVOPS]",
+      "to": "[IOS]",
+      "title": "Handoff from DEVOPS: iPhone: a user's stop is logged as a hidden-mode server failure and the backup servers are skipped (Myanmar one-tap report, 28 Nov)",
+      "description": "Measured 28 Nov 20:25Z by the servers project, read-only (BugReports 57ff6e99, user 5d5e8592, Myanmar, free guest, iPhone 4.3.4 build 112, wifi, hidden mode, Los Angeles). Between 15:35:48Z and 15:36:33Z the app logged 15 ConnectFailureEvents for about 5 taps. Server side (node-us-la): 99.5% idle, caspercloak-ws no restart since 26 Nov, and only ONE of the tries reached it (15:36:06Z connected, 'cc-close ended=phone-side code=1006 dur=1.3s'). One real failure: 15:36:11Z TCP connect to the relay waited 11.2 s ('nwstate=waiting POSIX 60 Operation timed out') while the warm-GET to the same host answered in 1.9 s; the user stopped it at 15 s. The same phone connected at 18:23Z in 4.9 s and moved 110 MB, no server change in between. WEAKNESS 1: a user stop (STOP-REASON userInitiated / CONNECT-CANCEL) is also recorded as 'CasperCloak handshake gate FAILED ... couldn't pass traffic' + cc-handshake-timeout (elapsedMs 0 and 3692) and counts toward '[POOL-WALK] 5 failed tries in 2 minutes' and '[XD-2798-3] not trying more alternates' - so the user sees a server-failure message and the per-server failure numbers are inflated. WEAKNESS 2: after a stop the alternates (Duesseldorf, Amsterdam, Singapore) 'fail' in 9-15 ms with 'Failed to fetch config from API: networkError(cancelled)' and are logged as api-unreachable / cc-tcp-timeout-na - they were never tried, yet they are written as failures on those servers. Wanted: a user stop ends the walk silently (one user-cancelled event, nothing on the alternates, not counted in the 5-in-2-min rule), and a cancelled config fetch is not a server failure. NOT PROVEN: why the 15:36:11Z connect lost packets (user's network vs Myanmar filtering); the 15:35:48Z first failure (cc-handshake-timeout after 2.8 s) is not explained. Re-run: SELECT from ConnectFailureEvents for that user on 28 Nov + the report's TunnelLogSnippet. CEO YES 28 Nov 23:00Z in the servers thread to file this ('yes').",
+      "status": "pending",
+      "priority": "P2",
+      "createdAt": "2026-11-28T23:02:02Z",
+      "createdDate": "2026-11-29",
+      "completedDate": null
     }
   ],
   "importantNotes": [
