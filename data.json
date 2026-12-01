@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-01T04:42:54Z",
+  "lastUpdated": "2026-12-01T04:56:42Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 67,
@@ -23977,15 +23977,16 @@
           "verifiedAt": "2026-11-28T17:02:08Z"
         },
         {
-          "met": false,
-          "passed": false,
-          "verifiedBy": "none",
+          "met": true,
+          "passed": true,
+          "verifiedBy": "tested",
           "addedAt": "2026-11-28T15:01:55Z",
           "addedBy": "[SERVERS-PROJECT] crypto fixes run 28 Nov",
           "owner": "CEO",
           "test": "SHIPPED 28 Nov 2026 16:59Z | CEO YES 28 Nov 2026 16:29:11Z (servers project thread, his own words: '012 yes, 1013 yes, 1015 yes 90 days.' - '012' = row 1012, the three rows he was asked about) | READY TO SHIP - crypto orders keep the payment number and latest status; buyer gets one mail when a payment link runs out (xd-3414, website P2) \u00b7 what: every accepted notice from the payment company now leaves the payment number, the status word and the time on the order itself (in the order's existing notes field - NO database change). When a link expires or fails with nothing paid, the buyer gets ONE plain mail with a 'Try again' link. \u00b7 why: measured 28 Nov - for an unpaid order we held only the invoice number, nobody could look it up at the payment company, and a restart wiped the only log line. \u00b7 tested on dev: development c08c9de3a, same test run (35 passed, 0 failed): before any notice the order shows nothing; after 'waiting' it shows the payment number + 'waiting' + time; 'expired' -> order failed + exactly 1 mail logged, the same notice again -> still 1; a forged notice is refused and changes nothing; a paid order is never changed by a late notice. No real mail left the test (mail is not set up there). \u00b7 customer effect + downtime: a NEW customer mail ('Your CasperVPN payment link has expired') - that is why this needs your yes; same single website restart as the row above. \u00b7 rollback: put the previous website version back; the extra notes on orders are harmless and stay. \u00b7 advice: YES. Reply '1013 yes'. Say '1013 yes, no mail' if you want the record-keeping without the new mail.",
-          "evidence": "[DEVOPS same-run check 28 Nov 17:0xZ] LIVE in the same website update (16:59:43Z). Proven live: the running code contains the new record-keeping and the expiry mail (1 file each), mail and payment settings are all present, unsigned notices still refused (401), 0 mails sent by the ship, order counts unchanged (abandoned 11, completed 2, expired 1, failed 11, pending 2). Proven on the test server with the exact live version: 35 of 35. NOT PROVEN live yet: no real notice from the payment company has arrived since the update. WATCH: the next notice for one of today's 2 pending orders must leave the payment number + status on the order; an expiry notice sends ONE mail (one of the two is our own test order). The mail is never sent in bulk: only when the payment company itself reports a link expired.",
-          "verify": "website database: select metadata from orders where status in ('pending','failed') and updated_at > '2026-11-28 17:00+00' - expect paymentId + lastPaymentStatus; select count(*) from transactional_emails where kind='crypto_invoice_expired'"
+          "evidence": "[WEBSITE same-run check 1 Dec 2026 05:3xZ] first REAL provider notice since the 28 Nov 16:59Z ship: order created 23 Nov, notice at 30 Nov 23:31:44Z -> website log '[nowpayments-webhook] payment 4808133026 ... status expired'; order record now holds paymentId, lastPaymentStatus 'expired', lastPaymentStatusAt, actuallyPaid 0, expiredNotifiedAt 23:31:44.551Z; transactional_emails has exactly 1 row kind crypto_invoice_expired status sent with a provider id (not duplicated). Control: older order (2 Oct, pre-ship) holds only the old lastPaymentStatus word, no paymentId. verify: docker exec caspervpn-postgres psql -U casper_prod -d caspervpn_website -tAc \"select kind,status,created_at from transactional_emails where kind='crypto_invoice_expired'\" (want 1 sent row). NOT PROVEN: the 'waiting' status path on a real order (covered by the 35/35 throwaway test).",
+          "verify": "website database: select metadata from orders where status in ('pending','failed') and updated_at > '2026-11-28 17:00+00' - expect paymentId + lastPaymentStatus; select count(*) from transactional_emails where kind='crypto_invoice_expired'",
+          "verifiedDate": "2026-12-01"
         },
         {
           "met": true,
@@ -24272,6 +24273,28 @@
           "addedBy": "[BACKEND] backend-daily",
           "owner": "[CEO]",
           "test": "READY TO SHIP (P1) - [BACKEND backend-daily 1 Dec] Myanmar users stop being offered Singapore; Amsterdam and Los Angeles come first (xd-3469) \u00b7 why: 7 days of real data: Singapore 1 session with data vs 61 failures from 12 users; Amsterdam 11 sessions, Los Angeles 12. What: API deploy of development commit 9860b71eb (lets a country's server order drop a server) PLUS one live setting ServerRanking__CountryOrder__MM='Amsterdam,Los Angeles,-Singapore' in the live compose (today no such setting exists on the live API). tested on dev: unit tests 20/20 incl. a control country that keeps Singapore; dev-server run NOT done (all dev servers are switched off, and the dev deploy run for this commit was cancelled by the queue - the dev host head is 9860b71eb). rollback: delete the one setting and recreate the API (order goes back to today's), or /root/deploy_api.sh rollback tag. advice: YES for MM only; other censored countries wait for the per-country data page review."
+        },
+        {
+          "test": "READY TO SHIP - remote-work guide: answer-first Google description (1 Dec, xd-3466) \u00b7 what: the short text under the title becomes 'The best VPN for remote work keeps hotel and home Wi-Fi private and stays on. Six compared, checked on each provider's own site on 18 Nov 2026: who each suits.' (159 letters, no speed/price/number claims); title stays as it is \u00b7 why: page one for three buyer searches (about 1,600 shows in 4 weeks) with 0 clicks, and Marketing found the title already matches; one change only, then read Search Console after 7 days \u00b7 tested on dev: dev redeploy of 540a9cb89 shows the new text in the page; type check 0 errors (planted error caught), build 146/146; live still shows the old text \u00b7 rollback: git revert the one commit (ac885c8d4 on development) \u00b7 advice: YES - one line of wording, nothing else on the page moves. After the ship I ping IndexNow.",
+          "verify": "curl -s https://caspervpn.com/guides/vpn-for-remote-work | grep -o 'name=\"description\" content=\"[^\"]*' (want: 'The best VPN for remote work keeps hotel and home Wi-Fi private...')",
+          "met": false,
+          "passed": false,
+          "verifiedBy": null,
+          "owner": "[CEO]",
+          "addedAt": "2026-12-01T04:56:34Z",
+          "addedBy": "[WEBSITE] website-daily 1 Dec",
+          "evidence": "xd-3466"
+        },
+        {
+          "test": "READY TO SHIP - /survey page for the 3-question survey (1 Dec, xd-3471; CEO YES to the survey itself 1 Dec in the growth chat) \u00b7 what: a new page caspervpn.com/survey?token=... with 3 questions (what you hoped for / what stopped you paying / what to fix first), one answer per account, a thank-you that says one free month was added, a clear message for a bad or used link; hidden from Google, no tracking, no cookies; it talks only to our own API \u00b7 why: the survey mail (BACKEND xd-3470) needs a page to point to \u00b7 tested on dev: build 146/146, type check 0; dev page answers 200 and is noindex; on a 390 px phone the form blocks sending until all 3 are answered, sends exactly {q1,q2,q3}, shows the thank-you, no sideways scroll, a short/bad token shows 'This link does not work' (the backend answers were stubbed in the browser because the endpoint does not exist yet) \u00b7 rollback: git revert 540a9cb89 \u00b7 DEPENDENCY: do not ship before BACKEND's survey endpoints are live (GET api.caspervpn.com/survey/{token}, POST .../answer) - the contract is in the file header and on xd-3470 \u00b7 advice: YES, but ship it together with BACKEND's endpoints, then run one real test link end to end before any mail is sent.",
+          "verify": "curl -s -o /dev/null -w '%{http_code}' https://caspervpn.com/survey?token=abcdefghijklmnop1234  (want 200; today 404)",
+          "met": false,
+          "passed": false,
+          "verifiedBy": null,
+          "owner": "[CEO]",
+          "addedAt": "2026-12-01T04:56:34Z",
+          "addedBy": "[WEBSITE] website-daily 1 Dec",
+          "evidence": "xd-3471"
         }
       ],
       "progress": 83,
@@ -98570,7 +98593,7 @@
       "createdAt": "2026-11-21T04:40:28Z",
       "createdDate": "2026-11-21",
       "completedDate": null,
-      "blocker": "waits BACKEND's 2 GB free-plan ship day (outside event: production still 0.5 GB). Website part is LIVE 24 Nov 12:47Z (production 2a0bfd89c): the number lives only in website/lib/free-plan.ts; on that day the website changes ONE line there (FREE_DATA_GB) and redeploys.  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured: api.caspervpn.com/api/plans Free dataLimitBytes 536870912 (0.5 GB; control: 8 plans). Still waits BACKEND's 2 GB ship day; website side = one line in website/lib/free-plan.ts.",
+      "blocker": "waits BACKEND's 2 GB free-plan ship day (outside event: production still 0.5 GB). Website part is LIVE 24 Nov 12:47Z (production 2a0bfd89c): the number lives only in website/lib/free-plan.ts; on that day the website changes ONE line there (FREE_DATA_GB) and redeploys.  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured: api.caspervpn.com/api/plans Free dataLimitBytes 536870912 (0.5 GB; control: 8 plans). Still waits BACKEND's 2 GB ship day; website side = one line in website/lib/free-plan.ts.  [WEBSITE website-daily (Mac task) 2026-12-01 05:5xZ] waits BACKEND's 2 GB free-plan ship day. Re-measured 1 Dec: live /api/plans Free 536870912 (0.5 GB), 8 plans (control); website number already reads from the API (live 24 Nov).",
       "updatedAt": "2026-11-27T20:59:19Z",
       "progressNote": " || [WEBSITE same-run re-check 23 Nov 04:5xZ] still not live: no visible change by design; ship rides row 879. CEO row unanswered (no tap, no note) - waits the CEO's YES, nothing else is missing. || [WEBSITE same-run check 24 Nov 12:3x-13:2xZ, website-daily (Mac task)] parts 2-3: production 2a0bfd89c (8e2fa33db, free allowance in one place) + 410836e29 (182b8b759, NordVPN page). Live 12:47Z: /compare/nordvpn 'speed benchmark' 2->0, 'real-world performance' 2->0, control 'NordVPN' 56->56; /free-vpn in a browser still reads '0.5GB' 6 times, no 'undefined'/'{{FREE_DATA}}' (no visible change, as promised); llms.txt '0.5 GB' 1. Picture cache (part 1) still OK: 0 picture EACCES since 12:47Z. Rollback: git revert 410836e29 2a0bfd89c. || [WEBSITE 26 Nov] re-measured: api.caspervpn.com/api/plans Free = 536870912 bytes (0.5 GB), 8 plans (control). Still waits BACKEND's 2 GB ship day; website side is one line in lib/free-plan.ts."
     },
@@ -99501,7 +99524,7 @@
       "createdDate": "2026-11-24",
       "completedDate": null,
       "updatedAt": "2026-11-27T20:59:19Z",
-      "blocker": "waits the CEO's tap: CEO card row list index 940 'READY TO SHIP - shorter Google title for the cheap corporate VPN post' (ceo-action-backlog, added 25 Nov; no answer yet). Built + proven on dev; the title is a row in the live blog database, so it needs his yes. First fair read of the result 9 Dec.  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured live: title still 'Cheap Corporate VPN: How a Small Team Pays Less Without Losing Protection' (73), guide still 0 links to the post. No CEO answer on card row 940 (card + importantNotes read). Not finalized: needs the CEO's yes (blog database row = live data).",
+      "blocker": "waits the CEO's tap: CEO card row list index 940 'READY TO SHIP - shorter Google title for the cheap corporate VPN post' (ceo-action-backlog, added 25 Nov; no answer yet). Built + proven on dev; the title is a row in the live blog database, so it needs his yes. First fair read of the result 9 Dec.  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured live: title still 'Cheap Corporate VPN: How a Small Team Pays Less Without Losing Protection' (73), guide still 0 links to the post. No CEO answer on card row 940 (card + importantNotes read). Not finalized: needs the CEO's yes (blog database row = live data).  [WEBSITE website-daily (Mac task) 2026-12-01 05:5xZ] waits CEO card list index 940 (READY TO SHIP). Re-read 1 Dec 05:4xZ: live title still 'Cheap Corporate VPN: How a Small Team Pays Less Without Losing Protection' (long form), no answer on the row or in notes. Blog database row = CEO gate (safe-ship excludes data and public wording).",
       "progressNote": " || [WEBSITE same-run check 25 Nov 10:43-11:3xZ, website-daily (Mac task)] MEASURED live: title 73 chars, description 139, guide has 0 links to the post. New description's facts read on the page: 'three to ten people', 'what the team does each week', 4 needs (4 list items), 6 steps (6 list items). Claim scan 0 findings on title, description and the link sentence (control 2). PART 1 link (code): development 994452382 - optional seeAlso line on a guide section; tsc rc 0 (planted error rc 2), build rc 0 145/145; dev.caspervpn.com 11:13Z /guides/vpn-for-small-business has 1 link 'cheap corporate VPN for a small team' -> /blog/cheap-corporate-vpn-small-team (live 0; control dev /guides/vpn-for-remote-work 0), 1 h1, 1 header. PART 2 title + description (production website database, blog_posts row slug cheap-corporate-vpn-small-team, read-only today: meta_title 73 chars, meta_description 139, updated 19 Nov 07:50): NOT changed - needs CEO YES. Cannot be shown on the dev site (no blog tables); by the code rule seoTitle a 56-char title prints whole with no suffix. Ship: pg_dump -t blog_posts to /root/backups, one guarded UPDATE (meta_title, meta_description WHERE slug=... AND md5(meta_title)=<read just before>), expect 1 row; cherry-pick 994452382 to production; verify curl <title> = 56 chars; IndexNow; Search Console from 9 Dec. || [WEBSITE 26 Nov 04:4xZ] re-checked live: title still 73 chars ('Cheap Corporate VPN: How a Small Team Pays Less Without Losing Protection'), no CEO answer on card row 940, importantNotes or ceo_answers (nothing new). Only the CEO's yes is missing (blog database row)."
     },
     {
@@ -99952,7 +99975,7 @@
       "createdDate": "2026-11-25",
       "completedDate": null,
       "updatedAt": "2026-11-27T20:59:19Z",
-      "blocker": "waits CEO YES on the CEO card row 'READY TO SHIP - one page-body landmark per page' (list index 953, added 26 Nov) - built and proven on dev by [WEBSITE]; it changes production code, so it needs his yes  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured live: /pricing 2 main, /blog 2, /faq 2, control /features 1. No CEO answer on card row 953. Not finalized: needs the CEO's yes (production website code; not in the safe-ship list).",
+      "blocker": "waits CEO YES on the CEO card row 'READY TO SHIP - one page-body landmark per page' (list index 953, added 26 Nov) - built and proven on dev by [WEBSITE]; it changes production code, so it needs his yes  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured live: /pricing 2 main, /blog 2, /faq 2, control /features 1. No CEO answer on card row 953. Not finalized: needs the CEO's yes (production website code; not in the safe-ship list).  [WEBSITE website-daily (Mac task) 2026-12-01 05:5xZ] waits CEO card list index 953 (READY TO SHIP). Re-measured 1 Dec: live /pricing 2 main, /blog 2, /faq 2, /terms 2, control /features 1; no answer on the row. Production code = CEO gate.",
       "progressNote": " || [WEBSITE same-run check 26 Nov, website-daily (Mac task)] MEASURED live before: /pricing 2, /blog 2 main (control /features 1). FIX development ab1e77fc2: 35 page files + guide-article + admin layout + tools/generate_legal_pages.py use div (layout owns main). tsc 0 (planted TS2322 rc 2), build 145/145, 105 built pages each exactly 1 main. dev after redeploy: 87/87 sitemap pages 200 with 1 main; Playwright 390 px sw 390 on 6 pages, /faq + /terms same height as live. Production pick e7d35eb89 (clean cherry-pick -x), tsc 0 on fresh types, build 145/145. READY TO SHIP row list index 953."
     },
     {
@@ -100472,7 +100495,7 @@
       "createdDate": "2026-11-26",
       "completedDate": null,
       "updatedAt": "2026-11-27T20:59:19Z",
-      "blocker": "waits the CEO's YES on card list index 983 (READY TO SHIP, blog title row in the live database)  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured live: title still 'What Does Your IP Address Reveal About You? A Plain Guide'. No CEO answer on card row 983. Not finalized: needs the CEO's yes (blog database row = live data)."
+      "blocker": "waits the CEO's YES on card list index 983 (READY TO SHIP, blog title row in the live database)  [WEBSITE website-daily 2026-11-29 04:5xZ] re-measured live: title still 'What Does Your IP Address Reveal About You? A Plain Guide'. No CEO answer on card row 983. Not finalized: needs the CEO's yes (blog database row = live data).  [WEBSITE website-daily (Mac task) 2026-12-01 05:5xZ] waits CEO card list index 983 (READY TO SHIP). Re-measured 1 Dec: live title still 'What Does Your IP Address Reveal About You? A Plain Guide'; no answer on the row. Blog database row = CEO gate."
     },
     {
       "id": "xd-3368",
@@ -101148,14 +101171,17 @@
       "to": "[WEBSITE]",
       "title": "Handoff from DEVOPS: [P2] Crypto orders: save the provider's payment number and latest status on every callback, and mail the buyer when an invoice runs out",
       "description": "Measured 28 Nov 2026: for an unpaid crypto order we keep only the invoice number. The provider's payment number and status arrive in every callback but are saved only when the payment finishes, so nobody could look the unpaid order up at the provider until the CEO opened the provider dashboard by hand; and a website restart wiped the only log line. Wanted: (1) on every accepted callback store the payment number, the status word and the time on the order; (2) when the provider reports the invoice expired or failed, send the buyer one plain mail with a link to try again (today the only mail is the 2-hour 'payment not seen' one). Related older row: xd-1232 (receipt mail + re-check fallback, deferred) - same area, different change. Done when: a test order on the test server shows the payment number and 'waiting' on its record without reading any log. Proof: vault note memory/departments/devops/server-daily/2026-11-28-crypto-payment-investigation.md",
-      "status": "in_progress",
+      "status": "completed",
       "priority": "P2",
       "createdAt": "2026-11-28T14:24:56Z",
       "createdDate": "2026-11-28",
-      "completedDate": null,
+      "completedDate": "2026-12-01",
       "notes": "[SERVERS-PROJECT 28 Nov 15:0xZ] BUILT + TESTED on development c08c9de3a (payment number + status + time kept on the order for every notice, no database change; one 'payment link expired' mail). Same test run, 35 / 0. NOT live. Waits CEO YES on card row 1013 (new customer mail). | [SERVERS-PROJECT 28 Nov 17:0xZ] SHIPPED LIVE 16:59Z on the CEO's yes (card row 1013). Live proof is partial: code + settings + controls proven, but no real payment notice has arrived yet. WATCH: first real notice after 17:00Z must leave the payment number + status on the order.",
       "blocker": "live; waits the first real payment notice (outside event) to tick card row 1013  [WEBSITE website-daily 2026-11-29 04:5xZ] WATCH read-only on the website database: orders still 27 (same split as 28 Nov), newest created 28 Nov 14:02Z, 0 non-expired orders carry lastPaymentStatus -> no real payment notice since the 16:59Z ship. Card row 1013 stays unticked until one arrives (outside event; cannot be forced).",
-      "updatedAt": "2026-11-28T17:02:08Z"
+      "updatedAt": "2026-11-28T17:02:08Z",
+      "completedAt": "2026-12-01",
+      "completedBy": "[WEBSITE]",
+      "resolution": "FINALIZED 1 Dec 2026: live since 28 Nov 16:59Z; first real notice 30 Nov 23:31Z stored payment number + status + time and sent exactly one 'link ran out' mail (evidence on card row 1013, ticked)."
     },
     {
       "id": "xd-3415",
@@ -101721,11 +101747,14 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Buying-word page fix: /guides/vpn-for-remote-work title + description in buyer words",
       "description": "Search Console 30 Oct-26 Nov: 'best vpn for remote workers' 666 impressions place 8.7, 0 clicks; 'cheap corporate vpn' 493 impressions place 5.0, 0 clicks; 'best remote access vpn service' 491 impr place 5.5. Page one, no clicks = title/description do not match the buyer. Rewrite title and meta description in the buyer's words (who it is for, free plan 0.5 GB, no activity logs), no speed/price claims; ping IndexNow after. Source: growth_read.py gsc --days 28, 29 Nov.",
-      "status": "pending",
+      "status": "completed",
       "priority": "P2",
       "createdAt": "2026-11-29T13:13:49Z",
       "createdDate": "2026-11-29",
-      "completedDate": null
+      "completedDate": "2026-12-01",
+      "completedAt": "2026-12-01",
+      "completedBy": "[WEBSITE]",
+      "resolution": "Superseded by xd-3466 (Marketing's own correction 30 Nov: the live title is already in buyer words; the title is not the fault). Nothing to do here; the one change (answer-first description) is built, proven on dev and waits as a READY TO SHIP row under xd-3466."
     },
     {
       "id": "xd-3456",
@@ -101860,11 +101889,12 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Snippet test for /guides/vpn-for-remote-work (page 1, 0 clicks)",
       "description": "Search Console 31 Oct-27 Nov: 'best vpn for remote workers' 622 impressions at place 8.6, 'best remote access vpn service' 491 at 5.5, 'cheap corporate vpn' 513 at 4.9 - all 0 clicks. The live title is already in buyer words (read 30 Nov), so the title is not the fault (this corrects the 29 Nov note). HYPOTHESIS (not proven): the snippet does not answer fast enough. Do ONE change: put the answer first in the meta description (who it suits + the 6-provider comparison dated 18 Nov), keep the title, then read Search Console after 7 days. Do not change several things at once. Evidence: marketing/engine/2026-11-30/g6-content-brief.md. Safe-ship rule applies only if display-only; ask the CEO for wording that touches claims.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P2",
       "createdAt": "2026-11-30T13:17:02Z",
       "createdDate": "2026-11-30",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "[WEBSITE website-daily (Mac task) 2026-12-01 05:5xZ] FINALIZED for this run: built + proven on dev (540a9cb89's parent ac885c8d4), READY TO SHIP row at card list index 1043; waits only the CEO's YES (public page wording is outside the safe-ship list). First fair read in Search Console 7 days after the ship."
     },
     {
       "id": "xd-3467",
@@ -101911,7 +101941,7 @@
       "from": "[MARKETING]",
       "to": "[BACKEND]",
       "title": "Handoff from MARKETING: Send the 3-question user survey mail + grant one free month per completed form",
-      "description": "CEO YES 1 Dec 2026 (chat with growth): 'both and yes email users plus we can get emails for all users form apple we have what it needs' = e-mail survey AND in-app survey, free month for every completed form (his own offer). Plan + copy: marketing/engine/2026-12-01/survey-plan.md. NOTHING is sent until the items below are done. BACKEND: (1) pick recipients per the plan (trial users, users active last 3 days, users who stopped after day 1; real users only); (2) send through our own mail path with an unsubscribe line; dry run first, count on the row; (3) Apple private-relay addresses: the CEO says the sender domain is set up with Apple - PROVE it with one test mail to a relay address before sending to relay users; do not flip SkipAppleRelay for anything else; (4) when a form is completed grant one month via Subscriptions.CompUntil/CompNote, once per account, same for every answer; (5) report sends, answers, months granted. The send itself is the CEO-approved one above; any change beyond this = ask.",
+      "description": "CEO YES 1 Dec 2026 (chat with growth): 'both and yes email users plus we can get emails for all users form apple we have what it needs' = e-mail survey AND in-app survey, free month for every completed form (his own offer). Plan + copy: marketing/engine/2026-12-01/survey-plan.md. NOTHING is sent until the items below are done. BACKEND: (1) pick recipients per the plan (trial users, users active last 3 days, users who stopped after day 1; real users only); (2) send through our own mail path with an unsubscribe line; dry run first, count on the row; (3) Apple private-relay addresses: the CEO says the sender domain is set up with Apple - PROVE it with one test mail to a relay address before sending to relay users; do not flip SkipAppleRelay for anything else; (4) when a form is completed grant one month via Subscriptions.CompUntil/CompNote, once per account, same for every answer; (5) report sends, answers, months granted. The send itself is the CEO-approved one above; any change beyond this = ask.\n[WEBSITE website-daily (Mac task) 2026-12-01 05:5xZ] WEBSITE contract for the form page (xd-3471, built on dev 540a9cb89): GET api.caspervpn.com/survey/{token} -> 200 {\"status\":\"open\"|\"used\"} or 404 invalid/expired; POST api.caspervpn.com/survey/{token}/answer body {q1,q2,q3} -> 200 {\"freeMonthAdded\":true}, 409 already answered, 404 invalid. Token = 16-128 chars [A-Za-z0-9_-]; link in the mail = https://caspervpn.com/survey?token=<token>. API must send CORS for https://caspervpn.com.",
       "status": "pending",
       "priority": "P1",
       "createdAt": "2026-11-30T22:33:09Z",
@@ -101924,11 +101954,12 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Survey form page: 3 questions, one answer per account, stores answers",
       "description": "CEO YES 1 Dec 2026 (chat with growth): 'both and yes email users plus we can get emails for all users form apple we have what it needs' = e-mail survey AND in-app survey, free month for every completed form (his own offer). Plan + copy: marketing/engine/2026-12-01/survey-plan.md. NOTHING is sent until the items below are done. WEBSITE: build the form page from survey-plan.md (3 questions, single-use link per account from BACKEND, thank-you page that says the free month is added). No tracking pixel. Test on development first; ship only under the safe-ship rule or a CEO yes.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P1",
       "createdAt": "2026-11-30T22:33:09Z",
       "createdDate": "2026-12-01",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "[WEBSITE website-daily (Mac task) 2026-12-01 05:5xZ] NOT FINALIZED: page built + proven on dev (540a9cb89), READY TO SHIP row at card list index 1044. Missing: BACKEND xd-3470 must ship the two survey endpoints (GET/POST api.caspervpn.com/survey/{token}) - until then the page has nothing to talk to (outside event: BACKEND's build). Tried: stubbed the API in the browser to prove the form; wrote the contract on xd-3470."
     },
     {
       "id": "xd-3472",
