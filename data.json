@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-02T12:05:56Z",
+  "lastUpdated": "2026-12-02T12:34:01Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 67,
@@ -101068,7 +101068,7 @@
       "from": "[DESKTOP]",
       "to": "[DEVOPS]",
       "title": "Handoff from DESKTOP: [P1] Tunnel address pool is FULL on Singapore and Los Angeles (252 of 252 taken) - seen in the API log since 28 Nov 00:46Z",
-      "description": "Not caused by the browser-proxy work (first line 00:46:42Z, before it). Production API file log 28 Nov: 13 lines 'xd-1065: no free tunnel address left in <range>/24 on Singapore|Los Angeles (252 taken) - falling back to the hash slot'. Both are free-plan servers. Check: are stale address rows not being released (compare taken rows with live peers on the node), does the hash-slot fallback hand two phones the same address, and does either server need a second range. Read-only first.",
+      "description": "Not caused by the browser-proxy work (first line 00:46:42Z, before it). Production API file log 28 Nov: 13 lines 'xd-1065: no free tunnel address left in <range>/24 on Singapore|Los Angeles (252 taken) - falling back to the hash slot'. Both are free-plan servers. Check: are stale address rows not being released (compare taken rows with live peers on the node), does the hash-slot fallback hand two phones the same address, and does either server need a second range. Read-only first.\n\n[CTO 2 Dec 12:31Z] wg_address_cleanup.sh --apply: 463 idle leases released (Dusseldorf 252->87 held); daily cron 03:20Z added. Address-collision warnings in the usage book continue after it (~11k lines/h, ~110 addresses: Dusseldorf 71, LA 28, Singapore 11, Amsterdam 3 at 12:3xZ) - node peers the usage sync maps to the old holder; needs a backend fix, not more lease clean-up.",
       "status": "in_progress",
       "priority": "P1",
       "createdAt": "2026-11-28T02:34:45Z",
@@ -101430,8 +101430,8 @@
       "id": "xd-3424",
       "from": "[SECURITY]",
       "to": "[BACKEND]",
-      "title": "Handoff from SECURITY: [P0] Restricted countries must only get servers with a hidden-only address (today IR/MM users were sent to Dusseldorf + Los Angeles, which have none)",
-      "description": "Measured 28 Nov API log (StealthTier): country=IR -> Dusseldorf (5 hidden-mode failures in 30 min, 16:55Z), country=MM -> Los Angeles 18:23Z, country=IR -> Los Angeles 21:04Z. Servers WITH a hidden-only spare (MaskingIps role 1, firewall 443-only since 28 Nov 13:1xZ): Hong Kong, Montreal, Sao Paulo (spare in a DIFFERENT address block - best), Miami, Sydney, Tokyo (spare in the SAME block - second choice). Ask (development first, tests, then READY TO SHIP): for Fronted/DirectFirst tiers pick only those servers and hand the spare address + its cover name (finishes xd-3371); order HK/MTL/SAO first; keep others for normal countries. Also decide 'restricted' from the request's own network country (CF-IPCountry per request), not last-login country.\n\n[finalize 2026-12-01] open, owner [BACKEND]: no blocker written; not finishable by the CTO run (needs the owning department, a device, or the CEO); not re-measured today",
+      "title": "DECIDED CEO 2 Dec: China, Russia, Iran only get the 6 protected servers, free users included - CTO building (was: Restricted countries must only get servers with a hidden-only address)",
+      "description": "Measured 28 Nov API log (StealthTier): country=IR -> Dusseldorf (5 hidden-mode failures in 30 min, 16:55Z), country=MM -> Los Angeles 18:23Z, country=IR -> Los Angeles 21:04Z. Servers WITH a hidden-only spare (MaskingIps role 1, firewall 443-only since 28 Nov 13:1xZ): Hong Kong, Montreal, Sao Paulo (spare in a DIFFERENT address block - best), Miami, Sydney, Tokyo (spare in the SAME block - second choice). Ask (development first, tests, then READY TO SHIP): for Fronted/DirectFirst tiers pick only those servers and hand the spare address + its cover name (finishes xd-3371); order HK/MTL/SAO first; keep others for normal countries. Also decide 'restricted' from the request's own network country (CF-IPCountry per request), not last-login country.\n\n[finalize 2026-12-01] open, owner [BACKEND]: no blocker written; not finishable by the CTO run (needs the owning department, a device, or the CEO); not re-measured today\n\n[CEO 2 Dec ~12:40Z, Claude Code chat] Scope decided: CN, RU, IR only (not all restricted countries); free users included (protected servers unlocked for them there, data cap unchanged); test in these three now. Already live since 28 Nov: xd-3426 filter for ALL restricted countries, 6 ids, free users keep free servers, never seen firing since the 11:16Z restart (0 [CENSORED_LIST] of 168 list calls). CTO builds the country-scoped version on dev/backend-iran-hidden-only-2026-12-02.",
       "status": "pending",
       "priority": "P0",
       "createdAt": "2026-11-28T21:10:49Z",
@@ -102442,7 +102442,7 @@
       "from": "[DEVOPS]",
       "to": "[BACKEND]",
       "title": "Handoff from DEVOPS: [P0] Address book and servers disagree: 72 Duesseldorf addresses in 1 h show one customer in the database and another customer's key live (150k collision warnings today; LA 65k, Singapore 25k)",
-      "description": "Measured 1 Dec 16:30Z (API log /opt/caspervpn/api-logs/caspervpn-20261201*.log + wg on node-de-du). xd-3403 lease fix and xd-3464 (.2-.249) ARE live (in 05e1a7d5f). But: (a) '[wg-sync][address-collision] <ip> on Duesseldorf: row X belongs to user A but live key K belongs to user B' ~9-12k lines/hour all day; 72 distinct Duesseldorf addresses in the last hour, LA 24, Singapore 13, Amsterdam 2. Totals today: Duesseldorf 149,786; LA 65,292; Singapore 24,649; Amsterdam 5,939. 29 Nov 140k, 30 Nov 216k (older logs gone). (b) '[wg-addr] pool 10.66.68.0/24 on Duesseldorf had no free address - reclaimed 10.66.68.29 from an idle holder ... (318 held)' - 318 holders for 248 addresses; the same .29 reclaimed twice in 32 s for the same key. (c) 3 customer keys hold the hourly test addresses .250-.253 on du (wg allowed-ips) - e.g. 10.66.68.250 live key J+TPMAFp - so each hourly test steals a customer's address. (d) WireGuard moves an address to the newest key silently, so giving A's address to B cuts A = 'connected, no internet' / handshake timeout. Duesseldorf real-user data 64% in 24 h (handshake-timeout 25 by 7 users). Asks: 1) why 318 leases on a 248 pool, 2) make the database match the live server (who really holds each address), 3) move the 3 customers off .250-.253, 4) prove with the collision count going to 0. Fix on the spot - policy section 6.",
+      "description": "Measured 1 Dec 16:30Z (API log /opt/caspervpn/api-logs/caspervpn-20261201*.log + wg on node-de-du). xd-3403 lease fix and xd-3464 (.2-.249) ARE live (in 05e1a7d5f). But: (a) '[wg-sync][address-collision] <ip> on Duesseldorf: row X belongs to user A but live key K belongs to user B' ~9-12k lines/hour all day; 72 distinct Duesseldorf addresses in the last hour, LA 24, Singapore 13, Amsterdam 2. Totals today: Duesseldorf 149,786; LA 65,292; Singapore 24,649; Amsterdam 5,939. 29 Nov 140k, 30 Nov 216k (older logs gone). (b) '[wg-addr] pool 10.66.68.0/24 on Duesseldorf had no free address - reclaimed 10.66.68.29 from an idle holder ... (318 held)' - 318 holders for 248 addresses; the same .29 reclaimed twice in 32 s for the same key. (c) 3 customer keys hold the hourly test addresses .250-.253 on du (wg allowed-ips) - e.g. 10.66.68.250 live key J+TPMAFp - so each hourly test steals a customer's address. (d) WireGuard moves an address to the newest key silently, so giving A's address to B cuts A = 'connected, no internet' / handshake timeout. Duesseldorf real-user data 64% in 24 h (handshake-timeout 25 by 7 users). Asks: 1) why 318 leases on a 248 pool, 2) make the database match the live server (who really holds each address), 3) move the 3 customers off .250-.253, 4) prove with the collision count going to 0. Fix on the spot - policy section 6.\n\n[CTO 2 Dec 12:31Z] wg_address_cleanup.sh --apply: 463 idle leases released (Dusseldorf 252->87 held); daily cron 03:20Z added. Address-collision warnings in the usage book continue after it (~11k lines/h, ~110 addresses: Dusseldorf 71, LA 28, Singapore 11, Amsterdam 3 at 12:3xZ) - node peers the usage sync maps to the old holder; needs a backend fix, not more lease clean-up.",
       "status": "pending",
       "priority": "P0",
       "createdAt": "2026-12-01T16:31:12Z",
@@ -102609,6 +102609,15 @@
     }
   ],
   "importantNotes": [
+    {
+      "id": "ceo-decisions-1202-freeze-cnruir",
+      "date": "2026-12-02",
+      "dept": "CEO",
+      "priority": "P0",
+      "title": "CEO 2 Dec ~12:40Z (Claude Code chat): FREEZE LIFTED. Censored countries = China, Russia, Iran only get the protected (hidden-only address) servers, free users included (paid servers unlocked there, data cap stays). Address clean-up done + daily.",
+      "text": "Decisions: (1) the 7-day freeze (to 8 Dec) is lifted today. (2) xd-3424 scope: CN, RU, IR only - only the 6 servers with a hidden-only address (HK, MTL, SAO, TYO, MIA, SYD), free users included; other countries unchanged until hidden mode is stronger; test in these three now. (3) Done 12:31Z by CTO: wg_address_cleanup.sh --apply released 463 idle address leases (Dusseldorf 252->87 held, Amsterdam 180->40, .12 109->41, .69 95->16), undo /root/backups/wg-address-cleanup/wg-address-cleanup-20261202T123128Z-385170.undo; daily cron 03:20Z wg-address-cleanup-daily added (crontab backup /root/backups/crontab-before-addrclean-20261202.txt); API /health 200 after. NOT fixed: the usage-book address clashes (xd-3496) - ~110 addresses/hour still warn after the clean-up. (4) New-server checklist added to memory/skills/fleet-onboarding.md. (5) CEO wants a daily failed-connection report split censored vs not.",
+      "resolved": false
+    },
     {
       "date": "2026-12-01T23:52:27Z",
       "dept": "[MARKETING]",
