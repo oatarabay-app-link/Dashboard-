@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-02T20:53:33Z",
+  "lastUpdated": "2026-12-02T21:35:51Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 67,
@@ -100108,7 +100108,7 @@
       "id": "xd-3334",
       "from": "[CTO]",
       "to": "[ANDROID]",
-      "title": "Handoff from CTO: [P0] Free data cap: when the cut comes, the app must switch the VPN fully OFF so normal internet comes back, then show 'free data used up' (CEO 25 Nov: users blame us, one deleted the app)",
+      "title": "BUILT + LIVE since Android 42 (Play): VPN fully off at the free-data limit - ONLY LEFT: one phone test on Android (CEO tested the iPhone side, not recorded for Android)",
       "description": "MEASURED 25 Nov (production, read-only): the server DOES cut free users at the cap - 89 'data cap reached' cuts in 30 days (WireGuard 53, hidden mode 36), 48 since 22 Nov; apps notice within 14 s - 4 min and ask for a new config (API log 'Connect refused DATA_CAP_REACHED', iOS and Android). Almost nobody comes back after a cut (of 47 cut since 22 Nov, 4 connected again). Lebanon user 3d0d66f4: Android 2.3.1 (31), WireGuard, cut 20 Nov 14:40Z at 514/512 MB, two 402s on 22 Nov, gone. What fails is the PHONE side: the cut is silent, and the phone can keep a dead VPN up (or bring it back by itself) = no internet = 'phone froze'. Android 40 already has DEAD-FAST (3 dead checks -> disconnect + autoReconnect) and treats 402 as terminal, but NOT PROVEN on a phone what is left after a cap 402 in the background (VpnService still established? always-on / 'block connections without VPN' on? notification?). DO, on the 40 line: (1) on ANY 402 DATA_CAP_REACHED - user tap, autoReconnect, DEAD-FAST, AutoConnectWorker, boot, quick tile, hidden-mode recovery - call the full stop: VpnService.stopSelf + close the tun fd, forget the reconnect target, stop auto-connect for this cycle; (2) a system notification even with the app closed: 'Your free data is used up - CasperVPN is off, your internet works normally. Upgrade or wait until <reset date>' (tap -> paywall); (3) if Android always-on VPN is set for us, tell the user in that notification how to turn it off (we cannot turn it off from code); (4) a test on the TECNO with a dev free account at a tiny cap: connect, pass the cap, phone must have normal internet within 2 min and show the notification; (5) Play internal upload under the CEO card row, then production. Server side is LIVE since 25 Nov 12:22Z: a push at the first cut (iPhone only until FCM exists in the sender - FCM is a [BACKEND] item).\n\n[CEO P0 roll-up 2026-11-27T20:59:19Z, Mac] [ANDROID] blocker 'waits Google Play review of 42' is STALE: 42 is on Play production. New blocker: needs the CEO's phone - cap test on the TECNO with a dev free account. (source: ANDROID cloud close-out 27 Nov, handoff-2026-11-27/ on branch claude/project-thread-wh80f2; re-checked on the Mac)\n\n[finalize 2026-12-01] open, owner [ANDROID]: blocker on the item: needs the CEO's phone: cap test on the TECNO with a dev free account at a tiny cap (the full stop is live in 42; also in 45)",
       "status": "in_progress",
       "priority": "P0",
@@ -100123,16 +100123,19 @@
       "id": "xd-3335",
       "from": "[CTO]",
       "to": "[IOS]",
-      "title": "Handoff from CTO: [P0] Free data cap: on 'limit reached' the iPhone must turn the VPN fully off (incl. on-demand / kill switch), so normal internet comes back, then show the paywall (CEO 25 Nov)",
+      "title": "DONE - CEO tested it on his iPhone before the release (his words 2 Dec): iPhone turns the VPN fully off at the free-data limit",
       "description": "MEASURED 25 Nov (production, read-only): the server DOES cut free users at the cap - 89 'data cap reached' cuts in 30 days (WireGuard 53, hidden mode 36), 48 since 22 Nov; apps notice within 14 s - 4 min and ask for a new config (API log 'Connect refused DATA_CAP_REACHED', iOS and Android). Almost nobody comes back after a cut (of 47 cut since 22 Nov, 4 connected again). Lebanon user 3d0d66f4: Android 2.3.1 (31), WireGuard, cut 20 Nov 14:40Z at 514/512 MB, two 402s on 22 Nov, gone. What fails is the PHONE side: the cut is silent, and the phone can keep a dead VPN up (or bring it back by itself) = no internet = 'phone froze'. iPhone: the tunnel watchdog cancels a dead tunnel after ~3 min and the app gets 402 -> paywall, BUT with Kill Switch or any on-demand rule iOS restarts the old profile by itself -> dead tunnel again -> no internet in a loop (the xd-661 'brick' shape). DO: (1) on any 402 (app or extension path) set isOnDemandEnabled=false + includeAllNetworks=false on our saved profiles and stop the tunnel, for the rest of the cycle; (2) local notification if the app is in the background; (3) test on the CEO's iPhone with a dev free account at a tiny cap, Kill Switch ON and OFF: normal internet within 3 min both times; (4) the server push 'Your free data is used up' (LIVE 25 Nov 12:22Z, type data_cap_reached) - open the paywall on tap.\n\n[CEO P0 roll-up 2026-11-27T20:59:19Z, Mac] [IOS] CODED + in 4.3.5 (115) 0e2db8d04, uploaded to TestFlight 26 Nov, VALID, not sent for review; also carried in 116. Blocker: CEO phone test - free dev account at tiny cap, Kill Switch ON and OFF, normal internet within 3 min. (source: IOS cloud close-out 27 Nov, handoff-2026-11-27/ on branch claude/project-thread-wh80f2; re-checked on the Mac)\n\n[finalize 2026-12-01] open, owner [IOS]: blocker on the item: needs the CEO's phone: TestFlight 117 - free dev account at a tiny cap, Kill Switch ON and OFF, normal internet within 3 min",
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "createdAt": "2026-11-25T12:23:14Z",
       "createdDate": "2026-11-25",
       "completedDate": null,
       "notes": "[APPS release driver 27 Nov 2026 22:42-22:5xZ, Claude Code on the Mac] CEO YES 22:42Z ('1 yes iphone'); 117 uploaded to TestFlight 22:46:54Z (Upload succeeded). || [APPS release driver 27 Nov 2026 21:12-22:3xZ, Claude Code on the Mac] carried in 4.3.5 (117), store-signed on the Mac (ARCHIVE + EXPORT SUCCEEDED, CAP-STOP 4 + CAP-PUSH-3373 2 in the binary). Not on a phone. || [APPS run 2026-11-26 0733, scheduled, unattended] not started: the iPhone change needs Xcode (build + phone test with Kill Switch on/off); the scheduled Mac VM has no Xcode. Code it in a Claude Code session on the Mac. || ",
-      "blocker": "needs the CEO's phone: TestFlight 117 - free dev account at a tiny cap, Kill Switch ON and OFF, normal internet within 3 min",
-      "updatedAt": "2026-11-27T20:59:19Z"
+      "blocker": "",
+      "updatedAt": "2026-11-27T20:59:19Z",
+      "completedAt": "2026-12-02T21:35:42Z",
+      "completedBy": "[CEO]",
+      "resolution": "CEO, live chat 2 Dec 2026 ~21:20Z: 'isnt free data cut off already done i tested it on ios before we release'. Built in 4.3.5 (115/117, 0e2db8d04), in the store build. The ticket stayed open only because its blocker said 'needs the CEO's phone' and his test was never written here. Closed on his word."
     },
     {
       "id": "xd-3336",
@@ -107808,6 +107811,12 @@
       "date": "2026-12-02",
       "priority": "high",
       "text": "CEO 2 Dec ~20:45Z: 'proceed with android and ios ... make a list of what is missing on the app side and server side, I want both apps finalized'. Board read 20:55Z: ANDROID 16 open (2 urgent: the one phone pass on his TECNO xd-3029; free-cap must switch the VPN fully off xd-3334), IOS 36 open (1 urgent: same free-cap rule xd-3335), server-side naming an app: 11 (urgent: xd-2721 iPhone phone pass, xd-3150 Android Lifetime test, xd-3379 Singapore Indonesian users). CONFLICT to decide: his 28 Nov yes (xd-3437 / xd-3438) gives the apps 2 spare website names as extra sign-in addresses; since then intellitiy went to the Chrome app and huminteligent carries the 10 new hidden domains (2 Dec) - no unused website name is left. Advice: buy 2 new website names for the sign-in addresses rather than share a name with hidden mode."
+    },
+    {
+      "id": "cto-board-stale-apps-1202",
+      "date": "2026-12-02",
+      "priority": "high",
+      "text": "CEO-caught 2 Dec: the CTO listed 'free-data cut-off' as missing on both apps from open ticket TITLES. It is built and shipped on both (iPhone 4.3.5, Android 42) and the CEO tested the iPhone side before release; his test was never written on the ticket. The app tickets' blocker lines are stale (they speak of builds 117/118 while 128 is on sale and Android 61 is live). NEXT, before any app list is given again: check every open ANDROID/IOS ticket against the released builds and close or retitle each one."
     }
   ],
   "ctoBoard": {
