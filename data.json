@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-04T22:37:26Z",
+  "lastUpdated": "2026-12-04T22:41:42Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -103254,8 +103254,8 @@
       "id": "xd-3528",
       "from": "[BACKEND]",
       "to": "[BACKEND]",
-      "title": "Handoff from BACKEND: [P1] SHIPPED 4 Dec - Apple renewal payment counted when Apple tells us (not next day); a paid renewal ends the trial now. Old future-dated payments NOT backfilled (needs CEO OK)",
-      "description": "[BACKEND live check, PRODUCTION, 2026-12-04T20:14:45Z] CEO 3-4 Dec live chat: asked why the new Russian weekly user did not show in weekly payments; 'Yes, fix it' then 'Yes, ship it'. CAUSE (proven in code): Apple renewal payments were dated at the new period start (PaidAt = PurchaseDate; Apple charges up to 24h early) and TrialEndsAt was not moved, so a person who just paid ($3.01, 3 Dec) showed as 'in trial' with the payment dated the next day. FIX: AppleReceiptService DID_RENEW now records PaidAt = min(PurchaseDate, now) and a paid renewal (>0 USD) during a trial ends the trial now (free renewals never do). SHIPPED production 50327878a (cherry-pick -x of development fe60cdc21). Production branch tested: 1631 passed / 10 skipped / 0 failed (3 new tests); pushed under lock, code identical to tested commit. PRODUCTION CHANGED: api only (/root/deploy_api.sh DONE OK 20:13:40Z, image 14e6114b88f1 -> 131043149424, container created 20:13:24Z). Live dll: EndTrialOnPaidRenewal=1, RenewalPaidAt=1; /health 200; /api/admin/purchase-watch unsigned 401. NOT DONE (needs separate CEO approval, database change): payments already recorded with a future date (eg the Russian user's $3.01) are NOT backfilled; they show correctly once their date passes.",
+      "title": "[P1] SHIPPED 4 Dec - Apple renewal payment counted when Apple tells us; a paid renewal ends the trial now. 5 Dec: the 70 old future-dated payments corrected (CEO yes), monthly totals unchanged",
+      "description": "[BACKEND live check, PRODUCTION, 2026-12-04T20:14:45Z] CEO 3-4 Dec live chat: asked why the new Russian weekly user did not show in weekly payments; 'Yes, fix it' then 'Yes, ship it'. CAUSE (proven in code): Apple renewal payments were dated at the new period start (PaidAt = PurchaseDate; Apple charges up to 24h early) and TrialEndsAt was not moved, so a person who just paid ($3.01, 3 Dec) showed as 'in trial' with the payment dated the next day. FIX: AppleReceiptService DID_RENEW now records PaidAt = min(PurchaseDate, now) and a paid renewal (>0 USD) during a trial ends the trial now (free renewals never do). SHIPPED production 50327878a (cherry-pick -x of development fe60cdc21). Production branch tested: 1631 passed / 10 skipped / 0 failed (3 new tests); pushed under lock, code identical to tested commit. PRODUCTION CHANGED: api only (/root/deploy_api.sh DONE OK 20:13:40Z, image 14e6114b88f1 -> 131043149424, container created 20:13:24Z). Live dll: EndTrialOnPaidRenewal=1, RenewalPaidAt=1; /health 200; /api/admin/purchase-watch unsigned 401. NOT DONE (needs separate CEO approval, database change): payments already recorded with a future date (eg the Russian user's $3.01) are NOT backfilled; they show correctly once their date passes.\n\n[BACKEND/ADMIN-PANEL, PRODUCTION DATABASE CHANGED, 2026-12-04T22:5xZ] CEO live chat 5 Dec: 'Yes, correct them' (the old future-dated Apple renewal payments). Rule = the live fix (RenewalPaidAt): dated when Apple told us, never later -> PaidAt := CreatedAt. Measured first (read only): 70 rows \"Description LIKE 'Apple IAP renewal%' AND PaidAt > CreatedAt + 1s\", all Succeeded and > $0, $329.99 total, May-Dec 2026, max shift 7h59m, 0 cross a month (UTC), 3 cross a UTC day, 0 created after the 4 Dec fix, 0 users with a trial still ahead after a paid renewal, 0 payments dated after now. Backup on brain /root/reports/paidat1205/before_rows.csv (70 rows + header: Id, UserId, Amount, CreatedAt, PaidAt, UpdatedAt, Description) + revenue_by_month_before.csv. UPDATE \"Payments\" SET \"PaidAt\"=\"CreatedAt\",\"UpdatedAt\"=now() in one transaction guarded to exactly 70 rows: 'updated 70', COMMIT (update.log). After: monthly revenue by PaidAt identical to before (diff empty); 70/70 backed-up rows now PaidAt = CreatedAt; 0 future-dated renewals left; Russian weekly $3.01 (f866514a) now 3 Dec 14:19Z = 16:19 Beirut (was 22:19Z = 00:19 4 Dec Beirut). Undo: set PaidAt back from before_rows.csv by Id.",
       "status": "completed",
       "priority": "high",
       "createdAt": "2026-12-04T20:14:57Z",
@@ -103265,7 +103265,7 @@
       "completedBy": "[BACKEND]",
       "resolution": "completed",
       "resultingHandoff": "None.",
-      "ceoAnswer": "YES - 'Yes, fix it' then 'Yes, ship it' (live chat 3-4 Dec)"
+      "ceoAnswer": "YES - 'Yes, ship it' (4 Dec) and 'Yes, correct them' for the old dated payments (live chat 5 Dec)"
     },
     {
       "id": "xd-3529",
