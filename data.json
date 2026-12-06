@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-06T08:17:23Z",
+  "lastUpdated": "2026-12-06T09:14:53Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -24526,7 +24526,7 @@
           "addedBy": "[SERVERS-PROJECT] 3 Dec crypto follow-up",
           "owner": "devops",
           "test": "SHIPPED 5 Dec 2026 12:34Z | CEO YES 5 Dec 2026 11:51:36Z (servers project thread, his own words: 'yes 1064 yes add' - answers '1064 yes' and 'add app links yes') | READY TO SHIP - a crypto buyer who already paid no longer gets 'not paid yet' or 'payment link expired' mails (fix of card row 1013 / xd-3414, website) \u00b7 what: before either mail goes, the website checks whether the same buyer has a running plan or paid another order around the same time; if so, no mail, and the left-over order is marked with the reason. A buyer whose old purchase ended long ago still gets the mail. The expiry mail's wording now names the order and no longer says 'no payment reached us'. \u00b7 why (my miss): the one real crypto customer (paid 23 Nov) got 'your order is not paid yet' on 24 Nov and 'your payment link has expired' on 30 Nov - both about a first try he had replaced two minutes later with the order he paid. The reminder flaw is old; the expiry mail was added on 28 Nov without this check. \u00b7 tested on dev: development 843aaccad (+ test cb3189a3e). Throwaway copy of the site on the test server, two runs of the same 52 checks: OLD version 47 passed / 5 FAILED - exactly the five new checks (it sent both wrong mails = the fault reproduced); FIXED version 52 passed / 0 failed, type check clean. Controls inside the run: a buyer who did not pay still gets 1 reminder and 1 expiry mail; a buyer whose purchase ended 33 days ago still gets the expiry mail. No real mail left the test. \u00b7 not included on purpose: silencing these mails for our own test mailboxes - our test orders are how we see the mails work on the live site. \u00b7 customer effect + downtime: fewer wrong mails; one website update, no visible downtime last time (28 Nov: 864 of 864 probes OK). No database change. \u00b7 rollback: put the previous website version back (one revert + the normal website deploy). \u00b7 advice: YES. Nobody else is exposed today (0 buyers have both a paid and an open order), but the next buyer who retries would be. Reply '1064 yes'.",
-          "evidence": "[DEVOPS same-run check 5 Dec 12:4xZ] LIVE. Website updated 5 Dec 12:34:36Z by the normal website deploy (website only; the main system untouched; the previous version kept as a spare). 44 once-a-second probes through the swap all answered OK (slowest 0.4 s) and the site's own log shows no error answer from 12:03Z on - no visible downtime. (10 of my earlier probes timed out 12:07-12:17Z while the job waited in the queue; the server log shows no failed answer then, so NOT PROVEN to be the site.) Controls after: pages 200, crypto still on, unsigned payment notice refused (401) on both addresses, 0 errors in the website log, order counts unchanged, 0 mails sent since 12:00Z. Before the ship the exact live version passed 64 of 64 checks on the test server with every mail caught, none sent. Proof on live data without mailing anyone: asked the live order list the same question the new code asks - the left-over first try of the customer who paid: SKIPPED; the three orders of buyers who never paid (28 Nov x2, 2 Dec): NOT skipped. Running code holds the new check (2 files) and the new expiry sentence; the old 'no payment reached us' sentence is gone (0 files).",
+          "evidence": "[QA spot 6 Dec] reproduced: running caspervpn-website (created 5 Dec 12:34:36Z) - 'buyer-already-paid' in 2 files under /app/app/.next/server; control made-up string 0, control BUILD_ID 2. (First try read 0 for all - busybox grep has no --exclude-dir; control caught it.) || [DEVOPS same-run check 5 Dec 12:4xZ] LIVE. Website updated 5 Dec 12:34:36Z by the normal website deploy (website only; the main system untouched; the previous version kept as a spare). 44 once-a-second probes through the swap all answered OK (slowest 0.4 s) and the site's own log shows no error answer from 12:03Z on - no visible downtime. (10 of my earlier probes timed out 12:07-12:17Z while the job waited in the queue; the server log shows no failed answer then, so NOT PROVEN to be the site.) Controls after: pages 200, crypto still on, unsigned payment notice refused (401) on both addresses, 0 errors in the website log, order counts unchanged, 0 mails sent since 12:00Z. Before the ship the exact live version passed 64 of 64 checks on the test server with every mail caught, none sent. Proof on live data without mailing anyone: asked the live order list the same question the new code asks - the left-over first try of the customer who paid: SKIPPED; the three orders of buyers who never paid (28 Nov x2, 2 Dec): NOT skipped. Running code holds the new check (2 files) and the new expiry sentence; the old 'no payment reached us' sentence is gone (0 files).",
           "verify": "website database: for an unpaid order, 'skipped' = same mailbox has an active plan ending in the future OR a completed order made within a day before it; running container: grep 'buyer-already-paid' in the server build",
           "verifiedAt": "2026-12-05T12:36:10Z"
         },
@@ -24581,7 +24581,7 @@
           "addedBy": "[DEVOPS] country view 5 Dec (CEO order)",
           "owner": "CEO",
           "test": "SHIPPED 5 Dec 2026 12:06Z | CEO YES 5 Dec 2026 ~11:55Z (live chat, his words: 'Yes, ship it') | READY TO SHIP - daily 'country view' from every server (CEO order 5 Dec 2026) \u00b7 what: once a day, at a quiet hour, the main server signs in to each of the 21 fleet servers and each one fetches 8 public pages once (our home + pricing, our App Store + Google Play page for its country, the pricing pages of NordVPN, ExpressVPN, Surfshark, Proton VPN). Result: one dated table marketing/engine/<date>/country-view.md + one line for the growth run. Nothing is installed on a VPN server: no timer, no file, no port, no proxy, no customer data - the check runs once in memory and prints text. To ship: copy the two tool files to production and add ONE daily job on the main server. \u00b7 why: you asked to use the servers as checking stations - prices and store pages as each country sees them. \u00b7 tested on dev: code on development c206b962b; run by hand on the London lab only, 4 Dec 22:26Z: saw the internet as GB, 7 of 8 pages read, NordVPN answered a 403 wall; a second run the same day was refused (one fetch per page per server per day); the fleet run refuses without your YES. Table: marketing/engine/2026-12-04/country-view.md. \u00b7 known limits: NordVPN blocks server addresses (will read BLOCKED, not a price); prices are the first price-looking pieces in each page, not a checked plan table; ExpressVPN and Surfshark show totals, not per-month. \u00b7 rollback: remove the one daily job on the main server (one step); nothing to undo on any VPN server. \u00b7 advice: YES.",
-          "evidence": "[DEVOPS same-run check] 5 Dec 2026: job file /etc/cron.d/country-view on the main server (md5 = the file in git, memory/departments/devops/context/country-view-2026-12-05/country-view.cron), daily 05:35 UTC. First full run 11:59-12:04Z through the job's own command: exit 0 in 343 s, 21 of 21 servers answered, 13 countries, 147 pages read, 21 not read (NordVPN 403 wall on every server), our site read everywhere (0.08-0.64 s). A second run skipped all 21 (one fetch per page per server per day). Admin panel Operations row 'country-view' ok 12:06Z. Table marketing/engine/2026-12-05/country-view.md (production 77cb667ec). Found and fixed in the run: the run record failed with 'Argument list too long' on the full facts file - now a small summary. verify: ssh main server: cat /var/lib/casper-cron/country-view.json ; tail -3 /var/log/country-view.log. Rollback: rm /etc/cron.d/country-view.",
+          "evidence": "[QA spot 6 Dec] reproduced: /var/lib/casper-cron/country-view.json rc 0, 6 Dec 05:35:01-05:41:16Z; cron md5 391b822f. Note: today's log names a 22nd station '?' where our site FAILED (?/casper-home, ?/casper-pricing) - a station with no country, not a site outage (other stations read it). || [DEVOPS same-run check] 5 Dec 2026: job file /etc/cron.d/country-view on the main server (md5 = the file in git, memory/departments/devops/context/country-view-2026-12-05/country-view.cron), daily 05:35 UTC. First full run 11:59-12:04Z through the job's own command: exit 0 in 343 s, 21 of 21 servers answered, 13 countries, 147 pages read, 21 not read (NordVPN 403 wall on every server), our site read everywhere (0.08-0.64 s). A second run skipped all 21 (one fetch per page per server per day). Admin panel Operations row 'country-view' ok 12:06Z. Table marketing/engine/2026-12-05/country-view.md (production 77cb667ec). Found and fixed in the run: the run record failed with 'Argument list too long' on the full facts file - now a small summary. verify: ssh main server: cat /var/lib/casper-cron/country-view.json ; tail -3 /var/log/country-view.log. Rollback: rm /etc/cron.d/country-view.",
           "verifiedAt": "2026-12-05T12:07:04Z"
         },
         {
@@ -24653,7 +24653,7 @@
           "addedBy": "[SERVERS-PROJECT] 5 Dec",
           "owner": "devops",
           "test": "SHIPPED 5 Dec 2026 12:34Z | CEO YES 5 Dec 2026 11:51:36Z (servers project thread, his own words: 'yes 1064 yes add' - answers '1064 yes' and 'add app links yes') | READY TO SHIP - the crypto 'payment is confirmed' mail carries the three app links (App Store, Google Play, our download page) and one line on how to sign in. Why: the one real crypto customer paid on 23 Nov and never connected; that mail had no link to the apps. Future mails only - nothing is re-sent to past buyers. Ships in the same website update as row 1064. Rollback: previous website version back.",
-          "evidence": "[DEVOPS same-run check 5 Dec 12:4xZ] LIVE. Website updated 5 Dec 12:34:36Z by the normal website deploy (website only; the main system untouched; the previous version kept as a spare). 44 once-a-second probes through the swap all answered OK (slowest 0.4 s) and the site's own log shows no error answer from 12:03Z on - no visible downtime. (10 of my earlier probes timed out 12:07-12:17Z while the job waited in the queue; the server log shows no failed answer then, so NOT PROVEN to be the site.) Controls after: pages 200, crypto still on, unsigned payment notice refused (401) on both addresses, 0 errors in the website log, order counts unchanged, 0 mails sent since 12:00Z. Before the ship the exact live version passed 64 of 64 checks on the test server with every mail caught, none sent. The running mail code holds the three app links (App Store, Google Play, download page) and the sign-in line; all four pages they point to answer 200. Future payment-confirmed mails only: the mail log still shows exactly 1 such mail ever (23 Nov) - nothing was re-sent. NOT PROVEN live: no real payment has arrived since, so no live mail with the links exists yet; the test-server run shows the real text.",
+          "evidence": "[QA spot 6 Dec] reproduced: 'Get the app and connect' in 1 file under /app/app/.next/server with apps.apple.com/us/app/caspervpn/id1187243615 + play.google.com/store/apps/details?id=com.applinkoffshore.casperv...; control made-up string 0. Real-mail leg still waits the first real crypto payment. || [DEVOPS same-run check 5 Dec 12:4xZ] LIVE. Website updated 5 Dec 12:34:36Z by the normal website deploy (website only; the main system untouched; the previous version kept as a spare). 44 once-a-second probes through the swap all answered OK (slowest 0.4 s) and the site's own log shows no error answer from 12:03Z on - no visible downtime. (10 of my earlier probes timed out 12:07-12:17Z while the job waited in the queue; the server log shows no failed answer then, so NOT PROVEN to be the site.) Controls after: pages 200, crypto still on, unsigned payment notice refused (401) on both addresses, 0 errors in the website log, order counts unchanged, 0 mails sent since 12:00Z. Before the ship the exact live version passed 64 of 64 checks on the test server with every mail caught, none sent. The running mail code holds the three app links (App Store, Google Play, download page) and the sign-in line; all four pages they point to answer 200. Future payment-confirmed mails only: the mail log still shows exactly 1 such mail ever (23 Nov) - nothing was re-sent. NOT PROVEN live: no real payment has arrived since, so no live mail with the links exists yet; the test-server run shows the real text.",
           "verify": "running container: grep 'Get the app and connect' in the server build = 1 file with the 3 links; first real crypto payment after 5 Dec 12:35Z -> its confirmation mail carries them",
           "verifiedAt": "2026-12-05T12:36:10Z"
         },
@@ -26036,12 +26036,12 @@
         },
         {
           "test": "/checkout either completes a payment or sends the visitor to the App Store; /login goes to a customer login",
-          "met": false,
-          "passed": false,
-          "verifiedBy": "none",
-          "verifiedDate": "",
+          "met": true,
+          "passed": true,
+          "verifiedBy": "tested",
+          "verifiedDate": "2026-12-06",
           "verifiedAt": "",
-          "evidence": "[QA run 2026-10-31 1051, scheduled, unattended, 2026-10-31T11:1xZ] Reconcile C: /login leg PASS - curl -sL www.caspervpn.com/login -> /account/login 200 (control made-up page 404); /checkout 200; the paid-order leg still waits a real non-staff web payment (blocker date 1 Nov kept). || [GROWTH run 2026-10-11 0204, scheduled, unattended, 2026-10-11T02:13:09Z] Product accepts QA FAIL xd-1747: 1 Succeeded crypto payment ever, the CEO's own staff account (psql 02:0xZ). | [QA 2026-10-11 b, scheduled, 2026-10-11T01:19:27Z] FAIL (claim corrected) - the only Succeeded crypto Payment ($2.99 USDTBSC, PaidAt 2026-10-01 16:23Z) belongs to the account gm@applinkoffshore.com, which is on the staff list (memory/context/staff-accounts.md) - it is the CEO's own test, not a stranger's /checkout payment. The growth run's 'not a staff email' was wrong (email pattern check missed it). Website orders since 1 Oct (01:1xZ): completed 1 (1 Oct 10:39Z), failed 1, pending 2 (newest 6 Oct). Stays BLOCKED on the first real paid order (xd-1492). -> [PRODUCT] || [GROWTH run 2026-10-11 0003, scheduled, 2026-10-11T00:14:32Z] MEASURED production DB read-only 00:1xZ: Payments Method=Crypto(3) Status=Succeeded(1): 1 row, $2.99 USDTBSC, PaidAt 2026-10-01 16:23Z, account not on the staff/CEO list (email pattern check); plus Crypto Refunded 1 (6 Oct). /login -> customer sign-in (QA 29 Sep). So /checkout has completed at least one real payment -> to [QA] to confirm against the website order record and xd-949. || [BLOCKED] QA 2026-09-29: /login -> /account/login, a customer sign-in page ('Use the same email and password as in the CasperVPN app') - met. /checkout renders its own crypto flow; no real crypto payment has ever completed (xd-949, P0) - 'completes a payment' is unproven until the CEO's one real $1 payment (CEO checklist row 1). | was: 2026-09-23: /login \u2192 /download is live and verified. /checkout still renders its own flow (xd-837). New today, same family: the ADMIN login could never succeed (JWT_SECRET absent from the container) \u2014 fixed in 2d82bc3f, admin@caspervpn.com now signs in and lands on the new Marketing page.",
+          "evidence": "[QA reconcile 6 Dec] PASS (tested): curl -sL www.caspervpn.com/login -> https://www.caspervpn.com/account/login 200 (page has Email + Password + Sign In); caspervpn.com/login 307 -> /account/login; /checkout 200 and carries the App Store links (apps.apple.com/us/app/caspervpn/id1187243615 x2) = 'sends the visitor to the App Store'; control made-up page 404. verify: the row's curl. || [QA run 2026-10-31 1051, scheduled, unattended, 2026-10-31T11:1xZ] Reconcile C: /login leg PASS - curl -sL www.caspervpn.com/login -> /account/login 200 (control made-up page 404); /checkout 200; the paid-order leg still waits a real non-staff web payment (blocker date 1 Nov kept). || [GROWTH run 2026-10-11 0204, scheduled, unattended, 2026-10-11T02:13:09Z] Product accepts QA FAIL xd-1747: 1 Succeeded crypto payment ever, the CEO's own staff account (psql 02:0xZ). | [QA 2026-10-11 b, scheduled, 2026-10-11T01:19:27Z] FAIL (claim corrected) - the only Succeeded crypto Payment ($2.99 USDTBSC, PaidAt 2026-10-01 16:23Z) belongs to the account gm@applinkoffshore.com, which is on the staff list (memory/context/staff-accounts.md) - it is the CEO's own test, not a stranger's /checkout payment. The growth run's 'not a staff email' was wrong (email pattern check missed it). Website orders since 1 Oct (01:1xZ): completed 1 (1 Oct 10:39Z), failed 1, pending 2 (newest 6 Oct). Stays BLOCKED on the first real paid order (xd-1492). -> [PRODUCT] || [GROWTH run 2026-10-11 0003, scheduled, 2026-10-11T00:14:32Z] MEASURED production DB read-only 00:1xZ: Payments Method=Crypto(3) Status=Succeeded(1): 1 row, $2.99 USDTBSC, PaidAt 2026-10-01 16:23Z, account not on the staff/CEO list (email pattern check); plus Crypto Refunded 1 (6 Oct). /login -> customer sign-in (QA 29 Sep). So /checkout has completed at least one real payment -> to [QA] to confirm against the website order record and xd-949. || [BLOCKED] QA 2026-09-29: /login -> /account/login, a customer sign-in page ('Use the same email and password as in the CasperVPN app') - met. /checkout renders its own crypto flow; no real crypto payment has ever completed (xd-949, P0) - 'completes a payment' is unproven until the CEO's one real $1 payment (CEO checklist row 1). | was: 2026-09-23: /login \u2192 /download is live and verified. /checkout still renders its own flow (xd-837). New today, same family: the ADMIN login could never succeed (JWT_SECRET absent from the container) \u2014 fixed in 2d82bc3f, admin@caspervpn.com now signs in and lands on the new Marketing page.",
           "verifiedByRaw": "none",
           "qaVerdict": "BLOCKED",
           "qaDate": "2026-10-11",
@@ -26068,7 +26068,7 @@
         }
       ],
       "status": "PARTIAL \u2014 QA 2026-10-09 l: 7 of 8 met, 7 QA-tested (today PASS row 7) | PARTIAL \u2014 QA 2026-09-30 sweep: 6 of 8 met, 6 QA-tested (today: PASS 5) | PARTIAL \u2014 QA 2026-09-29 sweep: 6 of 8 met, 6 QA-tested (BLOCKED 1, FAIL 1, PASS 1) | QA 2026-09-21: 5/8 criteria qa-tested, 5/8 met (xd-911/xd-930). 2026-09-21 [MARKETING] launch 30 Sep: 5/8 criteria self-reported (\ud83d\udfe1), 3 pending \u2014 each pending criterion names its xd task and due date. Gate review 28 Sep 18:00 Beirut.",
-      "progress": 88,
+      "progress": 100,
       "blocked": false,
       "blocker": "",
       "deps": [],
@@ -34779,7 +34779,7 @@
           "met": false,
           "passed": false,
           "verifiedBy": null,
-          "evidence": "[CEO P0 roll-up 27 Nov, Mac] NOT ticked: the new 'Owned skills put to work' section is not on production yet (grep count 0 on origin/production growth-plan-2026-11.md) - tick when its PR lands. || [GROWTH live 2026-11-06 21:xxZ, CEO Cowork: 'yes lets close the gaps ... write the plan on the dashboard and when something is activated we cross it off']",
+          "evidence": "[QA reconcile 6 Dec] still not ticked: grep -i 'owned skills|owned-but-unused' memory/departments/marketing/growth-plan-2026-11.md = 0 lines today (vault copy). MARKETING to add the section; tick when the grep finds it. || [CEO P0 roll-up 27 Nov, Mac] NOT ticked: the new 'Owned skills put to work' section is not on production yet (grep count 0 on origin/production growth-plan-2026-11.md) - tick when its PR lands. || [GROWTH live 2026-11-06 21:xxZ, CEO Cowork: 'yes lets close the gaps ... write the plan on the dashboard and when something is activated we cross it off']",
           "blocker": ""
         },
         {
@@ -35768,13 +35768,14 @@
         },
         {
           "test": "S4 (P1) Miami + Bangkok: server-control ports closed to the internet",
-          "met": false,
-          "passed": false,
-          "verifiedBy": null,
+          "met": true,
+          "passed": true,
+          "verifiedBy": "tested",
           "owner": "[DEVOPS]",
           "addedAt": "2026-11-26T01:10:00Z",
           "addedBy": "[CTO] live 2026-11-26",
-          "evidence": "[SERVERS-PROJECT 26 Nov 16:2xZ] Miami SHIPPED (CEO YES): outside control port closed 3/3 (was open 3/3), main server still reaches it. Bangkok half (test server firewall off) still open - next. [CTO audit 26 Nov, read-only] Miami's control port accepts outside connections (Singapore's does not); Bangkok test server firewall is open by default. Details: vault memory/departments/security/audits/infra-audit-2026-11-26.md | [SERVERS-PROJECT 26 Nov] Miami cause found: saved firewall rules are right, the RUNNING rules carry an extra 'accept 5002 from anyone' (leftover setup script line). Outside re-test: Miami 5002 open 3/3, Singapore closed 3/3. /health answers to anyone; other paths NOT PROVEN. Fix = reload the firewall from the saved file, on CEO YES."
+          "evidence": "[QA reconcile 6 Dec] PASS (tested): Miami 23.95.79.249 control port 5002 closed 3/3 from an outside network (Mac VM, AS38999 Lebanese mobile, not a Casper address), control 443 open 3/3 on the same host. Bangkok half SUPERSEDED: the Bangkok test server was deleted 4 Dec 22:28Z (CEO 'Yes, delete it', access-inventory). verify: bash -c 'echo > /dev/tcp/23.95.79.249/5002' fails, same for 443 succeeds. || [SERVERS-PROJECT 26 Nov 16:2xZ] Miami SHIPPED (CEO YES): outside control port closed 3/3 (was open 3/3), main server still reaches it. Bangkok half (test server firewall off) still open - next. [CTO audit 26 Nov, read-only] Miami's control port accepts outside connections (Singapore's does not); Bangkok test server firewall is open by default. Details: vault memory/departments/security/audits/infra-audit-2026-11-26.md | [SERVERS-PROJECT 26 Nov] Miami cause found: saved firewall rules are right, the RUNNING rules carry an extra 'accept 5002 from anyone' (leftover setup script line). Outside re-test: Miami 5002 open 3/3, Singapore closed 3/3. /health answers to anyone; other paths NOT PROVEN. Fix = reload the firewall from the saved file, on CEO YES.",
+          "verifiedDate": "2026-12-06"
         },
         {
           "test": "S5 (P1) LA, main server, dev server restarted onto the new kernel in a quiet window",
@@ -35810,7 +35811,7 @@
         }
       ],
       "updatedAt": "2026-11-27T21:06:00Z",
-      "progress": 15,
+      "progress": 23,
       "blocked": false,
       "blocker": "",
       "deps": [],
@@ -103628,7 +103629,10 @@
       "priority": "P1",
       "createdAt": "2026-12-05T12:15:26Z",
       "createdDate": "2026-12-05",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "waits on xd-3554 [DEVOPS]: dev API ad-block setting is OFF + no phone build carries the feature (QA 6 Dec 09:13Z)",
+      "notes": "[QA daily 6 Dec 2026 09:08-09:2xZ, scheduled, unattended] MEASURED: lab blocker READY (service active, :5353 refuses doubleclick.net, controls resolve). Dev API has the code but the setting is OFF (0 AdBlock env/appsettings, control DLL string 5). No phone build carries the 5 Dec branches (TestFlight newest 131 uploaded 3 Dec; Android 63 live). Legs 1-5 cannot run; prerequisites handed to DEVOPS as xd-3554. skill: qa SKILL + devops SKILL line 'Ad + tracker blocking resolver' -> used its :5353/10.66.255.53 facts for the lab check. skill+: none better - searched memory/SKILLS.md (devops+qa row).",
+      "updatedAt": "2026-12-06T09:20:00Z"
     },
     {
       "id": "xd-3542",
@@ -103781,6 +103785,18 @@
       "status": "pending",
       "priority": "P2",
       "createdAt": "2026-12-06T08:17:23Z",
+      "createdDate": "2026-12-06",
+      "completedDate": null
+    },
+    {
+      "id": "xd-3554",
+      "from": "[QA]",
+      "to": "[DEVOPS]",
+      "title": "Handoff from QA: Ad blocking test cannot start yet: switch it on for the London lab in the dev system + get one test build of each app with the ad-blocking branch",
+      "description": "QA measured 6 Dec 09:09-09:13Z for xd-3541. READY: the London lab blocker runs (casper-adblock-dns active; listens 10.66.97.1:5353 + 127.0.0.1:5353; 2 nat rules for 10.66.255.53; doubleclick.net via :5353 = no answer, control example.com via :5353 = 2 addresses, control doubleclick.net via the normal :53 = real addresses). NOT READY: (1) the dev API (caspervpn-dev-api, created 6 Dec 07:19Z) carries the ad-block code (CasperVPN.dll holds 'AdBlockDns' 3 times, control DohFailover 5) but NO AdBlock setting: 0 AdBlock env names, 0 AdBlock blocks in appsettings, 0 'adblock' log lines in 3 h - so it is OFF. Set AdBlock:Enabled=true + AdBlock:Servers=<London lab name> on the dev API (test server = safe-ship rule) and read it back from the running container. (2) No phone has the feature: the iPhone branch is dated 5 Dec but TestFlight's newest build 131 was uploaded 3 Dec; Android 63 (live in Play) also predates the 5 Dec branch (live_builds 09:12Z). A test build of each app with the branch is needed - an app build needs the CEO's YES (one DECISION row if he has not said yes). When both are done, set xd-3541 back to QA and add the phone legs to the CEO card.",
+      "status": "pending",
+      "priority": "P1",
+      "createdAt": "2026-12-06T09:14:53Z",
       "createdDate": "2026-12-06",
       "completedDate": null
     }
