@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-07T15:40:08Z",
+  "lastUpdated": "2026-12-07T15:53:49Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -24864,13 +24864,15 @@
           "evidence": "read 7 Dec 13:2xZ trustpilot.com/review/caspervpn.com (0 reviews, claimed Nov 2026); marketing/engine/2026-12-07/weekly-review.md"
         },
         {
-          "met": false,
-          "passed": false,
-          "verifiedBy": "none",
+          "met": true,
+          "passed": true,
+          "verifiedBy": "tested",
           "addedAt": "2026-12-07T15:50:00Z",
           "addedBy": "[BACKEND] xd-3575 session 7 Dec",
           "owner": "CEO",
-          "test": "CEO YES 2026-12-07 15:37Z (backend xd-3575 session chat, his words: 'Yes, ship it') \u00b7 READY TO SHIP (P1) - [BACKEND 7 Dec] the 'how busy' number of every server is real again (xd-3575) \u00b7 why: it reads 0 on all 16 servers, so the apps cannot tell a busy server from an empty one; measured: about 7 people online in the whole fleet, 0-3 per server, and the sum rounds down to 0 \u00b7 what: count the people really online on each server (the same number the servers themselves show), round up so 1 person never shows 0; the server's choice for a new user stays nearest first, then less busy \u00b7 tested: all backend tests 1796 pass, 0 fail; the new tests fail on the old sum \u00b7 not done yet: test server, then live \u00b7 rollback: /root/deploy_api.sh keeps the previous image (one step back) \u00b7 no database change, no new setting \u00b7 advice: ship it"
+          "test": "SHIPPED 7 Dec 2026 15:50Z | CEO YES 2026-12-07 15:37Z (backend xd-3575 session chat, his words: 'Yes, ship it') \u00b7 READY TO SHIP (P1) - [BACKEND 7 Dec] the 'how busy' number of every server is real again (xd-3575) \u00b7 why: it reads 0 on all 16 servers, so the apps cannot tell a busy server from an empty one; measured: about 7 people online in the whole fleet, 0-3 per server, and the sum rounds down to 0 \u00b7 what: count the people really online on each server (the same number the servers themselves show), round up so 1 person never shows 0; the server's choice for a new user stays nearest first, then less busy \u00b7 tested: all backend tests 1796 pass, 0 fail; the new tests fail on the old sum \u00b7 not done yet: test server, then live \u00b7 rollback: /root/deploy_api.sh keeps the previous image (one step back) \u00b7 no database change, no new setting \u00b7 advice: ship it",
+          "verifiedAt": "2026-12-07T15:56:00Z",
+          "evidence": "[BACKEND same-run check] live 15:51-15:52Z after /root/deploy_api.sh (DEPLOY DONE OK 15:50:46Z, health 200 inside + https://api.caspervpn.com/health 200, GUARD OK all 102 settings kept, rollback image caspervpn-api:rollback-202612071547): container runs 6816dc0b6, DLL holds ServerLoadMath. SAME instrument as the bug (VpnServers read-only): BEFORE 15:14Z Load 0 on all 16; AFTER Load 1 on the 7 servers with people (Dusseldorf cc 2, Singapore 2, Hong Kong, Limassol, Los Angeles, Mexico City, New York 1 each), 0 on the 9 empty ones. CONTROL kernel wg0 handshakes <3 min: Dusseldorf 2=2, Singapore 2=2, Mexico 1=1; Los Angeles went 1->0 at the next poll when its kernel count was 0. verify: SELECT \"Name\",\"Load\",\"CurrentConnections\" FROM \"VpnServers\" WHERE \"IsActive\" vs wg show wg0 latest-handshakes on the node."
         }
       ],
       "progress": 82,
@@ -104299,16 +104301,19 @@
       "to": "[BACKEND]",
       "title": "Handoff from ANDROID: Server 'Load' is 0 on all 16 servers - the apps' least-loaded pick balances nothing; a new user is not sent to the nearest server",
       "description": "MEASURED 7 Dec 2026 ~12:08Z (production VpnServers, read-only): Load = 0 on every active server while CurrentConnections differ (Singapore 6, Dusseldorf 4, Amsterdam 2, Los Angeles 2). Android ServerChoice.pick falls back to 'least-loaded free server' = a tie, so the first free server in the list wins. Free servers: Amsterdam, Singapore, Los Angeles, Dusseldorf. CEO test phone (login country LB) has been on Singapore since 6 Dec 18:00Z; who chose it first was not visible. TO DO: fill Load from live sessions (or have the apps use CurrentConnections / MaxConnections), and check what smart-recommend returns for a Lebanon address with no picked server - it should be the nearest healthy free server, not a far one. Do not change the apps' walk rules without Android / iOS. CEO said 'Yes, board it' 7 Dec in the Android session.",
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "createdAt": "2026-12-07T12:14:04Z",
       "createdDate": "2026-12-07",
-      "completedDate": null,
-      "notes": "[BACKEND 7 Dec ~15:20-15:50Z, CEO-ordered session] MEASURED read-only on production 15:14-15:18Z: the health poller DOES run (LastHealthCheck 15:14Z on all 16); Load=0 because it is a whole-number percent: Dusseldorf 3 open sessions / cap 1500 -> 3*100/1500 = 0; caps are 500-1500, users 0-3 per server, about 7 live in the whole fleet. Second fault: the count used open session rows, which keep stale rows (Dusseldorf 3 rows vs 1 live). CONTROL: kernel 'wg show latest-handshakes' <3 min on the nodes = Dusseldorf 1, Mexico 1, Singapore 2 = WireGuardPeerUsages.LastHandshakeAt <3 min (1,1,2). FIX (branch dev/backend-server-load-2026-12-07, commit 144e0ad59): ServerLoadMath = the one rule for every Load writer (poller + both service files): live users = WireGuard peers that handshook in the last 3 min when that server's sync is fresh (else open session rows); Load rounded UP so any live user reads >= 1. smart-recommend already ranks nearest first, busy second (PreferLowLoad) - busy-ness now breaks near-ties. Tests: ServerLoadTests 15/15, 4 of them fail on the old arithmetic (A/B run); full suite 1796 passed / 0 failed. No migration, no setting. NOT deployed; not on development yet. APPS: both send preferLowLoad=true to smart-recommend and walk its order (Android HomeViewModel.kt:526-543, iPhone SmartConnectManager + ServerService.swift:370). Their BACKUP pick (only when smart-recommend fails) sorts by load alone, no distance: Android ServerChoice.kt:18 + ServerRepository.getBestServer, iPhone ServerService.getRecommendedServer (ServerService.swift:341) -> handoffs. NOT PROVEN: live effect (needs the deploy); IKEv2/OpenVPN users are not in the live count when the WireGuard sync is fresh (IKEv2 ~0 use).",
-      "fixCommit": "144e0ad59 (dev/backend-server-load-2026-12-07)",
+      "completedDate": "2026-12-07",
+      "notes": "[BACKEND 7 Dec ~15:20-15:50Z, CEO-ordered session] MEASURED read-only on production 15:14-15:18Z: the health poller DOES run (LastHealthCheck 15:14Z on all 16); Load=0 because it is a whole-number percent: Dusseldorf 3 open sessions / cap 1500 -> 3*100/1500 = 0; caps are 500-1500, users 0-3 per server, about 7 live in the whole fleet. Second fault: the count used open session rows, which keep stale rows (Dusseldorf 3 rows vs 1 live). CONTROL: kernel 'wg show latest-handshakes' <3 min on the nodes = Dusseldorf 1, Mexico 1, Singapore 2 = WireGuardPeerUsages.LastHandshakeAt <3 min (1,1,2). FIX (branch dev/backend-server-load-2026-12-07, commit 144e0ad59): ServerLoadMath = the one rule for every Load writer (poller + both service files): live users = WireGuard peers that handshook in the last 3 min when that server's sync is fresh (else open session rows); Load rounded UP so any live user reads >= 1. smart-recommend already ranks nearest first, busy second (PreferLowLoad) - busy-ness now breaks near-ties. Tests: ServerLoadTests 15/15, 4 of them fail on the old arithmetic (A/B run); full suite 1796 passed / 0 failed. No migration, no setting. NOT deployed; not on development yet. APPS: both send preferLowLoad=true to smart-recommend and walk its order (Android HomeViewModel.kt:526-543, iPhone SmartConnectManager + ServerService.swift:370). Their BACKUP pick (only when smart-recommend fails) sorts by load alone, no distance: Android ServerChoice.kt:18 + ServerRepository.getBestServer, iPhone ServerService.getRecommendedServer (ServerService.swift:341) -> handoffs. NOT PROVEN: live effect (needs the deploy); IKEv2/OpenVPN users are not in the live count when the WireGuard sync is fresh (IKEv2 ~0 use).\n[BACKEND same-run check] live 15:51-15:52Z after /root/deploy_api.sh (DEPLOY DONE OK 15:50:46Z, health 200 inside + https://api.caspervpn.com/health 200, GUARD OK all 102 settings kept, rollback image caspervpn-api:rollback-202612071547): container runs 6816dc0b6, DLL holds ServerLoadMath. SAME instrument as the bug (VpnServers read-only): BEFORE 15:14Z Load 0 on all 16; AFTER Load 1 on the 7 servers with people (Dusseldorf cc 2, Singapore 2, Hong Kong, Limassol, Los Angeles, Mexico City, New York 1 each), 0 on the 9 empty ones. CONTROL kernel wg0 handshakes <3 min: Dusseldorf 2=2, Singapore 2=2, Mexico 1=1; Los Angeles went 1->0 at the next poll when its kernel count was 0. verify: SELECT \"Name\",\"Load\",\"CurrentConnections\" FROM \"VpnServers\" WHERE \"IsActive\" vs wg show wg0 latest-handshakes on the node. Development 819425175, production 6816dc0b6. Left open elsewhere: app backup picks ignore distance (xd-3578 ANDROID, xd-3579 IOS); QA spot-check xd-3580.",
+      "fixCommit": "6816dc0b6 (production) / 819425175 (development)",
       "blocker": null,
-      "updatedAt": "2026-12-07T15:50:00Z",
-      "ceoAnswer": "CEO YES 2026-12-07 15:37Z (backend session chat): 'Yes, ship it'"
+      "updatedAt": "2026-12-07T15:56:00Z",
+      "ceoAnswer": "CEO YES 2026-12-07 15:37Z (backend session chat): 'Yes, ship it'",
+      "completedAt": "2026-12-07T15:56:00Z",
+      "completedBy": "[BACKEND]",
+      "resolution": "SHIPPED 7 Dec 15:50Z under CEO YES; live Load follows real users (proof in notes)"
     },
     {
       "id": "xd-3576",
@@ -104363,7 +104368,7 @@
       "from": "[BACKEND]",
       "to": "[QA]",
       "title": "Handoff from BACKEND: Check: server Load is real after the xd-3575 deploy",
-      "description": "After the CEO yes + deploy of 144e0ad59: (1) SELECT Name, Load, CurrentConnections FROM VpnServers WHERE IsActive - every server with a live user reads Load >= 1; (2) control: wg show <iface> latest-handshakes <180 s on 3 nodes equals CurrentConnections; (3) a smart-recommend log line for a new user lists the nearest server first. Until the deploy: nothing to check.",
+      "description": "After the CEO yes + deploy of 144e0ad59: (1) SELECT Name, Load, CurrentConnections FROM VpnServers WHERE IsActive - every server with a live user reads Load >= 1; (2) control: wg show <iface> latest-handshakes <180 s on 3 nodes equals CurrentConnections; (3) a smart-recommend log line for a new user lists the nearest server first. Until the deploy: nothing to check. UPDATE 15:56Z: deployed 15:50Z; backend same-run check already PASS (see xd-3575 notes) - this is now a spot-check, re-run the verify at a busier hour.",
       "status": "pending",
       "priority": "P2",
       "createdAt": "2026-12-07T15:24:53Z",
