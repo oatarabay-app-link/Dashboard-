@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-07T16:00:40Z",
+  "lastUpdated": "2026-12-07T17:54:19Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -24873,6 +24873,15 @@
           "test": "SHIPPED 7 Dec 2026 15:50Z | CEO YES 2026-12-07 15:37Z (backend xd-3575 session chat, his words: 'Yes, ship it') \u00b7 READY TO SHIP (P1) - [BACKEND 7 Dec] the 'how busy' number of every server is real again (xd-3575) \u00b7 why: it reads 0 on all 16 servers, so the apps cannot tell a busy server from an empty one; measured: about 7 people online in the whole fleet, 0-3 per server, and the sum rounds down to 0 \u00b7 what: count the people really online on each server (the same number the servers themselves show), round up so 1 person never shows 0; the server's choice for a new user stays nearest first, then less busy \u00b7 tested: all backend tests 1796 pass, 0 fail; the new tests fail on the old sum \u00b7 not done yet: test server, then live \u00b7 rollback: /root/deploy_api.sh keeps the previous image (one step back) \u00b7 no database change, no new setting \u00b7 advice: ship it",
           "verifiedAt": "2026-12-07T15:56:00Z",
           "evidence": "[BACKEND same-run check] live 15:51-15:52Z after /root/deploy_api.sh (DEPLOY DONE OK 15:50:46Z, health 200 inside + https://api.caspervpn.com/health 200, GUARD OK all 102 settings kept, rollback image caspervpn-api:rollback-202612071547): container runs 6816dc0b6, DLL holds ServerLoadMath. SAME instrument as the bug (VpnServers read-only): BEFORE 15:14Z Load 0 on all 16; AFTER Load 1 on the 7 servers with people (Dusseldorf cc 2, Singapore 2, Hong Kong, Limassol, Los Angeles, Mexico City, New York 1 each), 0 on the 9 empty ones. CONTROL kernel wg0 handshakes <3 min: Dusseldorf 2=2, Singapore 2=2, Mexico 1=1; Los Angeles went 1->0 at the next poll when its kernel count was 0. verify: SELECT \"Name\",\"Load\",\"CurrentConnections\" FROM \"VpnServers\" WHERE \"IsActive\" vs wg show wg0 latest-handshakes on the node."
+        },
+        {
+          "met": false,
+          "passed": false,
+          "addedAt": "2026-12-07T17:30:00Z",
+          "addedBy": "[SUPPORT] win-back prep 7 Dec",
+          "owner": "CEO",
+          "test": "DECISION - free-month win-back mail [SUPPORT-WINBACK-1207] \u00b7 what: one mail to every real customer who had a connection problem in the last 60 days, with a free month of Premium and the update links, sent on the day the four-rules iPhone and Android apps are live (xd-3545, xd-3544). Nothing is sent or given before your yes. \u00b7 counts: 450 customers had trouble (free 419, paying via Apple 21, paying via Google 2, trial 8, Lifetime 0); 215 got back online later, 235 never did. Only 85 can be mailed: 335 are phone-only guests with no address, 121 are in Russia (never mailed, your rule), the rest unverified or opted out. 31 of the 85 use an Apple hidden address (deliverable). \u00b7 who gets the month: 57 free customers by tapping the existing one-time gift link (works today; 39 of them already got the same offer in the November win-back mail and did not tap); 3 ticket holders by the support gift tool (dry run said 'would give 30 days'); 9 paying/trial customers need a small tool first (the gift tool only works on a support ticket) - asked of [BACKEND]; 16 former buyers have no safe way to add days. \u00b7 draft (English + Arabic, Persian, Russian, Indonesian): memory/context/support-replies.md 'DRAFT - free-month win-back mail'; list (codes only): memory/departments/qa/context/winback-list-2026-12.md \u00b7 options: A) approve the text and send to the 60 who can get the month today on the four-rules launch day, the 9 paying/trial customers once the tool exists (my advice) B) also mail the 16 former buyers asking them to reply so a person adds the days by hand C) do not send",
+          "evidence": "[SUPPORT same-run read 2026-12-07] growth_read._sql READ ONLY: 450 real accounts with >=1 failure (ConnectFailureEvents minus unmeasured/user-left/permission, plus 0-byte sessions >=20 s), control 1,151 real accounts connected in 60 d; support_gift.py --mode comp --days 30 (no --apply) on 11 tickets: 8 DRY RUN would give, 2 NOT ELIGIBLE (lapsed store), 1 already compensated; LifecycleEmailSends: 41 of 85 mailable got W2 17 Nov-3 Dec, 1 gift_opened."
         }
       ],
       "progress": 82,
@@ -104372,6 +104381,18 @@
       "status": "pending",
       "priority": "P2",
       "createdAt": "2026-12-07T15:24:53Z",
+      "createdDate": "2026-12-07",
+      "completedDate": null
+    },
+    {
+      "id": "xd-3581",
+      "from": "[QA]",
+      "to": "[BACKEND]",
+      "title": "Handoff from QA: [P2] Win-back mail: let support_gift.py give 30 days to an account without a ticket, and a one-off sender for the gift-link mail",
+      "description": "WHY: the CEO's free-month win-back mail (CEO card row SUPPORT-WINBACK-1207) is prepared, send day = four-rules apps live (xd-3544/xd-3545). GAP 1: tools/support_gift.py --mode comp only takes --ticket TKT-...; 9 paying/trial customers on the list (memory/departments/qa/context/winback-list-2026-12.md, route ticket-comp-only) have no ticket. Ask: an --user <8-char code> mode (or --reason winback-1207 that writes FunnelEvents Screen='winback-1207'), same safety (CompUntil for live store plans, trial end moved for live trials, Lifetime/lapsed refused), once per account per reason, dry run by default. GAP 2: no run-safe sender builds the per-user one-time gift link (WinBackGift.Link needs the server key) for a fixed list of codes. Ask: a dry-run-first one-off sender (codes in, the CEO-approved text from support-replies.md 'DRAFT - free-month win-back mail', Resend from support@, 1 mail / 2 s, max 40/day, List-Unsubscribe + one-click opt-out, never RU/opted-out/guest/unverified, read-back of the Resend id per code, no address printed) - or reuse LifecycleEmailService with an OnlyTo-codes kind. Done = both on dev with a dry run on 3 dev accounts read back; NOTHING sent on prod until the CEO's yes on the card row.",
+      "status": "pending",
+      "priority": "P2",
+      "createdAt": "2026-12-07T17:54:19Z",
       "createdDate": "2026-12-07",
       "completedDate": null
     }
