@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-09T01:05:07Z",
+  "lastUpdated": "2026-12-09T01:06:18Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -105376,14 +105376,19 @@
     {
       "id": "xd-3594",
       "from": "[CTO]",
-      "to": "[ANDROID]",
-      "title": "Handoff from CTO: Android plain-WireGuard sessions carry no app version, and plain WireGuard is still used in Russia/Iran where it carries no data",
+      "to": "[BACKEND]",
+      "title": "9 Dec PROVEN: the 'plain WireGuard, no version' rows in Russia/Iran are made by our server's WireGuard sync after hidden-mode sessions, not by the phone; server fix on a branch, waits BACKEND review + deploy",
       "description": "Measured 9 Dec 2026 ~01:00Z, production DB read-only, real users (test/review/probe/staff excluded), last 3 days unless said. [CTO] CEO session. 562+134 ConnectionLogs rows in 3 d have AppVersion NULL and no device fields; in RU/IR almost all belong to Android users (other sessions from 66 and 63). Those plain-WireGuard sessions: Iran Los Angeles 25 sessions/17 users, 0 with >=1 MB, 11 empty; Russia Duesseldorf 38/23 users, 7 >=1 MB, 18 empty. (1) send app version + build on the WireGuard connect call like the hidden-mode path does; (2) find why the road list still offers plain WireGuard in RU/IR (hidden-only for censored countries shipped in 62) - fallback after a hidden failure? Prove from code + ConnectTries Road column before changing.",
-      "status": "pending",
+      "status": "in-progress",
       "priority": "P1",
       "createdAt": "2026-12-09T00:50:45Z",
       "createdDate": "2026-12-09",
-      "completedDate": null
+      "completedDate": null,
+      "previousTitle": "Handoff from CTO: Android plain-WireGuard sessions carry no app version, and plain WireGuard is still used in Russia/Iran where it carries no data",
+      "evidence": "[ANDROID 9 Dec 2026 ~02:00Z, side session, prod DB read-only + API log] PROVEN: the 'plain WireGuard, no version' rows are made by the SERVER, not the phone. (1) Who writes them: WireGuardUsageSyncService (background WireGuard sync) opens a ConnectionLog with Protocol=WireGuard and no version whenever a peer is live and the user has no open app row on that server (WireGuardUsageSyncService.cs ~line 856, production). (2) Proof chain, one case (Iran, Los Angeles, 8 Dec): app row CasperCloak android 2.6.6/66 opened 21:01:12, app disconnect 21:01:54 ('peer KEPT ... late disconnect'), then '[wg-sync] opened ConnectionLog ... no app /connect' at 21:02:02 = the NULL row. (3) All of them: 60 such rows on LA/Duesseldorf for RU/IR users in 3 d; 49 match a hidden-mode (caspercloak) try of the same user+server within ~1 min (front road 40, relay-name 2, others caspercloak); 11 have no try nearby (long sessions re-opened after the 1 h close). Almost every one sits next to a Protocol 3 row with a version, same user, same minutes. (4) Real plain WireGuard by the phone in RU/IR, 3 d, from ConnectTries: ONLY build 67 (2.6.7, shipped without the hidden-mode key): 7 tries, 3 users, all rx=0. Builds 61/63/66: 0 WireGuard tries (hidden mode only, as 62 meant). 67 was replaced by 68 (key in) and the upload tool now refuses keyless builds, so no Android road change is supported by the evidence - none made. FIX (server, smallest): branch dev/backend-sync-row-version-2026-12-09 commit 150259dd19 - a sync-opened row takes Protocol, AppVersion, BuildNumber, NetworkType from the newest app row of the same user+server if alive within 2 h (device fields and TryId not copied: admin device counts read DeviceType). Billing unchanged. Tests: 7 new, guard mutation -> red, full backend suite 1803 passed 0 failed. NOT DEPLOYED. OPEN: BACKEND to review + deploy; after deploy, re-measure RU/IR NULL-version rows (expect near 0) and read the RU/IR data share by the app row's protocol, not Protocol 0. Side note: the late-disconnect 'peer KEPT' case means a hidden-mode tunnel can stay live after the app row closes - worth a BACKEND look.",
+      "fixCommit": "150259dd19 (dev/backend-sync-row-version-2026-12-09)",
+      "blocker": "waits BACKEND: review + deploy commit 150259dd19 (server sync row fix); no Android change needed",
+      "updatedAt": "2026-12-09T02:10:00Z"
     },
     {
       "id": "xd-3595",
