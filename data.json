@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-09T01:08:09Z",
+  "lastUpdated": "2026-12-09T01:11:17Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -105411,11 +105411,17 @@
       "to": "[QA]",
       "title": "Handoff from CTO: Real-user filter counts Google's pre-launch test phones as customers (pollutes every 'free country' control)",
       "description": "Measured 9 Dec 2026 ~01:00Z, production DB read-only, real users (test/review/probe/staff excluded), last 3 days unless said. [CTO] CEO session. At least 8 'US' Android users created 6 Dec on the upload day, Android 11, cellular, gmail, versions 2.6.4/2.6.5/2.6.6 (test-track only builds) - 0 data. They made Android look broken in free countries. Add a robot rule to the real-user filter (tools/dpi_truth_table.py / facts_ledger) and re-run the truth table; prove the rule against known robots and one real US user.",
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "createdAt": "2026-12-09T00:50:45Z",
       "createdDate": "2026-12-09",
-      "completedDate": null
+      "completedDate": "2026-12-09",
+      "evidence": "[QA same-run check 9 Dec 2026 ~01:00-01:10Z, production DB read-only] CORRECTION FIRST: the shared real-user filter (tools/facts_ledger.py real CTE, used by dpi_truth_table) ALREADY excluded every one of the 6 Dec upload-day phones - the okhttp+US+never>1KB rules (xd-3012/xd-3145) catch them. Measured: 9 US okhttp Android sign-ups on 6 Dec (builds 62/64/65/66, Android 11, cellular, 0 bytes): 0 counted as real; 147 store-robot-flagged accounts (Users.IsStoreTestCluster) in 60 d: 0 real; 80 US Android 11 cellular 0-byte accounts in 30 d: 0 real. Real US users kept: 12 of 12 with a >=1 MB session in 7 d (3 of 3 on Android). The robots appeared in the 9 Dec note because that count did not use the shared filter. Size of that error: Android free countries 7 d 'got internet' = 53% of 34 users with the robot rules vs 38% of 47 without them. ADDED: one clause to the shared filter - accounts the backend flags as store robots (IsStoreTestCluster, StoreTestRule.cs) that never moved >1 KB are out; it removes 0 extra users today and keeps the factory in step with the backend if StoreTestRule is widened. PROOF: python3 tools/test_real_user_filter.py -> PASS (exits 1 if any robot counts or a real US user is dropped). python3 tools/dpi_truth_table.py --days 3 --no-write before vs after: identical except the window timestamps (expected: no robot was in it). Commit: production e0fb82f955 (vault auto-sync). Rollback: remove the 6-line xd-3596 block in tools/facts_ledger.py. Open, not done here: Android 11 alone is NOT a robot sign (40 real Android 11 users moved data in 60 d) - never filter on it.",
+      "notes": "[QA same-run check 9 Dec 2026 ~01:00-01:10Z, production DB read-only] CORRECTION FIRST: the shared real-user filter (tools/facts_ledger.py real CTE, used by dpi_truth_table) ALREADY excluded every one of the 6 Dec upload-day phones - the okhttp+US+never>1KB rules (xd-3012/xd-3145) catch them. Measured: 9 US okhttp Android sign-ups on 6 Dec (builds 62/64/65/66, Android 11, cellular, 0 bytes): 0 counted as real; 147 store-robot-flagged accounts (Users.IsStoreTestCluster) in 60 d: 0 real; 80 US Android 11 cellular 0-byte accounts in 30 d: 0 real. Real US users kept: 12 of 12 with a >=1 MB session in 7 d (3 of 3 on Android). The robots appeared in the 9 Dec note because that count did not use the shared filter. Size of that error: Android free countries 7 d 'got internet' = 53% of 34 users with the robot rules vs 38% of 47 without them. ADDED: one clause to the shared filter - accounts the backend flags as store robots (IsStoreTestCluster, StoreTestRule.cs) that never moved >1 KB are out; it removes 0 extra users today and keeps the factory in step with the backend if StoreTestRule is widened. PROOF: python3 tools/test_real_user_filter.py -> PASS (exits 1 if any robot counts or a real US user is dropped). python3 tools/dpi_truth_table.py --days 3 --no-write before vs after: identical except the window timestamps (expected: no robot was in it). Commit: production e0fb82f955 (vault auto-sync). Rollback: remove the 6-line xd-3596 block in tools/facts_ledger.py. Open, not done here: Android 11 alone is NOT a robot sign (40 real Android 11 users moved data in 60 d) - never filter on it.",
+      "verifiedBy": "tested",
+      "completedAt": "2026-12-09",
+      "completedBy": "[QA]",
+      "resolution": "completed - filter already excluded the robots; store-robot flag clause + regression check added (evidence)"
     },
     {
       "id": "xd-3597",
@@ -105423,11 +105429,18 @@
       "to": "[CTO]",
       "title": "Handoff from CTO: One daily scoreboard on the dashboard: share of users who got internet, per app version, iPhone/Android, censored/free, hidden/normal",
       "description": "Measured 9 Dec 2026 ~01:00Z, production DB read-only, real users (test/review/probe/staff excluded), last 3 days unless said. [CTO] CEO session. Today's numbers (7 d, >=1 MB session or failure-only counted as no): iPhone 4.3.4 76%, 4.3.5 76%, 4.3.6 81%, 4.3.7 79%, 4.3.8 78%; Android 61 56%, 63 44%, 66 35%, 67 6%. CEO asked for error counts per version; every new version must show its number 48 h after release on that version only. Build as a routine writing a dashboard card; exclude test phones (see robot-filter task).",
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "createdAt": "2026-12-09T00:50:45Z",
       "createdDate": "2026-12-09",
-      "completedDate": null
+      "completedDate": "2026-12-09",
+      "evidence": "[QA same-run check 9 Dec 2026 01:04-01:12Z] LIVE: https://oatarabay-app-link.github.io/Dashboard-/ tab 'Got internet' (board key versionScoreboard, renderer in index.html marked xd-3597-scoreboard-v1; QA approves rendering per Dashboard- DONTS.md). Read on the live page 01:07Z: asOf 2026-12-09T01:04:56Z, iPhone + Android tables, 48 h / 7 d buttons, no console errors. Per version newest first, iPhone/Android, censored/free (CN RU IR TM BY MM AE SA QA OM EG TR PK), hidden (Protocol 3)/normal (Protocol 0), user count next to every %, cells under 10 users marked low, 'no version' rows shown (xd-3594), first-seen date per version with an 'under 48 h' tag. Got internet = a session >=1 MB down; failure-only = no; real users = shared facts_ledger filter. CONTROL reproduced (7 d): iPhone 4.3.4 77% (CTO 76), 4.3.5 76% (76), 4.3.6 80% (81), 4.3.7 80% (79), 4.3.8 79% (78); Android 61 57% (56), 63 45% (44), 66 36% (35), 67 7% (6) - all within 1 point. ROUTINE: Mac LaunchAgent com.caspervpn.got-internet-scoreboard, daily 06:20 Mac time (04:20 UTC), runs python3 tools/got_internet_scoreboard.py --push; unattended test via launchctl kickstart: exit 0, pushed Dashboard- a7a2db363 (first push 1c095ee86). Recorded in access-inventory.json (dashboard.scoreboardJob). Script: tools/got_internet_scoreboard.py (production e0fb82f955), plist copy tools/launchd/. Rollback: launchctl bootout gui/$(id -u)/com.caspervpn.got-internet-scoreboard. Caveat on the card: Android 'no version' row holds 112 users (12%) in 7 d - a version's own % can look lower until xd-3594 ships.",
+      "notes": "[QA same-run check 9 Dec 2026 01:04-01:12Z] LIVE: https://oatarabay-app-link.github.io/Dashboard-/ tab 'Got internet' (board key versionScoreboard, renderer in index.html marked xd-3597-scoreboard-v1; QA approves rendering per Dashboard- DONTS.md). Read on the live page 01:07Z: asOf 2026-12-09T01:04:56Z, iPhone + Android tables, 48 h / 7 d buttons, no console errors. Per version newest first, iPhone/Android, censored/free (CN RU IR TM BY MM AE SA QA OM EG TR PK), hidden (Protocol 3)/normal (Protocol 0), user count next to every %, cells under 10 users marked low, 'no version' rows shown (xd-3594), first-seen date per version with an 'under 48 h' tag. Got internet = a session >=1 MB down; failure-only = no; real users = shared facts_ledger filter. CONTROL reproduced (7 d): iPhone 4.3.4 77% (CTO 76), 4.3.5 76% (76), 4.3.6 80% (81), 4.3.7 80% (79), 4.3.8 79% (78); Android 61 57% (56), 63 45% (44), 66 36% (35), 67 7% (6) - all within 1 point. ROUTINE: Mac LaunchAgent com.caspervpn.got-internet-scoreboard, daily 06:20 Mac time (04:20 UTC), runs python3 tools/got_internet_scoreboard.py --push; unattended test via launchctl kickstart: exit 0, pushed Dashboard- a7a2db363 (first push 1c095ee86). Recorded in access-inventory.json (dashboard.scoreboardJob). Script: tools/got_internet_scoreboard.py (production e0fb82f955), plist copy tools/launchd/. Rollback: launchctl bootout gui/$(id -u)/com.caspervpn.got-internet-scoreboard. Caveat on the card: Android 'no version' row holds 112 users (12%) in 7 d - a version's own % can look lower until xd-3594 ships.",
+      "verifiedBy": "tested",
+      "fixCommit": "e0fb82f955",
+      "completedAt": "2026-12-09",
+      "completedBy": "[QA]",
+      "resolution": "completed - daily got-internet scoreboard live on the dashboard (evidence)"
     }
   ],
   "importantNotes": [
