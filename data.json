@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-09T13:45:36Z",
+  "lastUpdated": "2026-12-09T17:49:30Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -105574,6 +105574,18 @@
       "status": "pending",
       "priority": "P2",
       "createdAt": "2026-12-09T13:41:09Z",
+      "createdDate": "2026-12-09",
+      "completedDate": null
+    },
+    {
+      "id": "xd-3601",
+      "from": "[CTO]",
+      "to": "[ANDROID]",
+      "title": "Handoff from CTO: 9 Dec MEASURED: Android people give up while the app waits 15-34 s for its settings - our server answers in ~1 s, the time is lost between phone and server. Next: time each settings call on the phone",
+      "description": "CEO 9 Dec 'Yes, trace it' (why Android 68 hangs at the settings step). MEASURED 9 Dec, real users, Android 2.6.8 (68):\n(1) Top failure 24 h = user-cancelled at StageReached 'front-jwt' (12 tries / 9 users). 'front-jwt' on Android = the app's own calls to our API for settings (api-connect, wg-config, cc-config; ConnectTelemetry.stageFromSteps), NOT a hidden-mode pass. Waits before cancel: 0.6 s to 33 s.\n(2) OUR SERVER IS FAST: nginx api_ssl_access rt for /connect, /wireguard-config, /caspercloak-config over 8-9 Dec: 1,398 requests, max 2.3 s, 1,397 under 2 s. No 5xx; 3 client-closed (499).\n(3) THE GAP IS ON THE WAY TO US: okhttp requests in the minutes of each cancel show 15-34 s between calls the app makes back to back (wireguard-config answered -> caspercloak-config arrives 15:25:32->15:25:48, 15:26:25->15:26:40, 15:08:26->15:08:42, 15:06:05->15:06:39; connect -> wireguard-config 07:23:50->07:24:08). Code between those calls (VpnConnectionManager.kt ~2207-2221 at 8f9f49cb5d) does no other work.\nHYPOTHESIS (not proven): the phone's route to api.caspervpn.com is slow on RU/IR/MM networks (new connection + TLS per call, or a throttled path). The app cannot prove which, because its report carries only a 'total' time for the step.\n(4) Correction: Android 68 is back to the 66 level, not newly broken - censored hidden-mode sessions with >=1 MB, 7 d: 66 = 51/140, 68 = 10/33, 67 = 0/122. Hidden mode in free countries is old behaviour (66: 12 users) and small on 68 (4 users).\nNEXT (Android): add per-call timing to the failure report (OkHttp EventListener: dns / connect / tls / first byte per API call), so the next build says which part is slow. Needs a build + the CEO's typed yes for its upload. Then DevOps: if TLS/connect is the slow part from RU/IR, test the settings calls over the hidden road or a second API address.",
+      "status": "pending",
+      "priority": "P0",
+      "createdAt": "2026-12-09T17:49:30Z",
       "createdDate": "2026-12-09",
       "completedDate": null
     }
