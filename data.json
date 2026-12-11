@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-11T04:21:58Z",
+  "lastUpdated": "2026-12-11T04:53:39Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 68,
@@ -25099,6 +25099,24 @@
           "addedBy": "[BACKEND] backend-daily 11 Dec",
           "test": "READY TO SHIP - hidden-mode door id on Android visit checks [TRY-DOOR-1211, xd-3572] \u00b7 what: when the server checks a visit an hour later, it now also takes the hidden-mode door number from the Android phone's own report of the same try (today it only reads iPhone's new-style report). \u00b7 why: about half of all visit checks (298 of 641 in 2 days) miss the door number, so we cannot tell which hidden-mode door failed for Android users. No customer sees anything; no database change; no setting. \u00b7 tested: 2 new tests, both go red when the fix is broken; all 1829 backend tests pass \u00b7 cost: one normal API deploy at a quiet hour (~1 min), can ride with PLAY-ACK-SHIP-1209 \u00b7 rollback: /root/deploy_api.sh with the previous image tag (one step) \u00b7 advice: YES, together with the Google row.",
           "verify": "After the deploy: SELECT count(*) filter (where \"RelaySessionId\" is not null) FROM \"VisitPeerChecks\" WHERE \"TryId\" is not null AND \"CheckedAt\" > <deploy time> - should rise from ~2% to ~half."
+        },
+        {
+          "met": false,
+          "passed": false,
+          "verifiedBy": "none",
+          "owner": "ceo",
+          "addedAt": "2026-12-11T05:00:00Z",
+          "addedBy": "[WEBSITE] website-daily (Mac task) 11 Dec",
+          "test": "READY TO SHIP - website: 7 small search fixes [WEB-SEO-FIX-1211, xd-3525 xd-3538 xd-3511 xd-3610 xd-3609] \u00b7 what: (1) the App Store button and the iPhone page say 'iPhone \u00b7 iPad' instead of 'iPhone \u00b7 iPad \u00b7 Mac' (Apple lists our app for M1 Macs only as 'Not verified for macOS'); (2) the fact file AI tools read (llms.txt) no longer says 'Mac, Windows and Linux apps coming'; (3) Google may read our page styles and scripts (robots.txt stopped blocking them); (4) www.caspervpn.com sends visitors to caspervpn.com in one step (was a second copy of every page); (5) checkout, account and partner pages stay out of Google but let it follow their links; (6) one page per topic: 3 short guides point Google to the matching blog post (iPhone how-to, travel, IP address) and the small-business blog checklist points to the small-business guide - all stay readable; (7) the 4 comparison pages carry their real 'published / updated' dates for search engines. \u00b7 why: Ahrefs + Google findings on the website tickets; no new claims, no price, no design change. \u00b7 tested on dev: [WEBSITE same-run check 11 Dec] tested on a local build of the exact production website tree + these commits (the dev server runs `development`, whose website folder is 299 files behind production, so it cannot show this): npm ci, prisma generate, tsc --noEmit = 0 (planted-error control = 2), next build 'Compiled successfully' + 147/147 pages; next start :3999 checks: www host -> 308 permanent to https://caspervpn.com/<same path> (bare host control 200); robots.txt '_next' 0 (live 1); llms.txt 'coming' 0 (live 2), date 2026-12-11; /dedicated-ip 'iPad \u00b7 Mac' 0 (live 1); /checkout /account /partners robots 'noindex, follow'; /guides/setup-vpn-iphone, /vpn-for-travel, /ip-address-guide canonical = the matching blog post; /compare/nordvpn datePublished 2026-03-05 + dateModified 2026-11-24 (live 0). Blog canonical + sitemap filter need the website database (not on a local build) - tsc-checked only. \u00b7 branch dev/website-daily-2026-12-11 (tip ba9ebf50f6, built from production 20bbbf19c5), 7 commits b343e23400 1b1239e195 5f98321b58 79c2525269 752980a21a 77f061223c ba9ebf50f6 \u00b7 how to ship: diff each against origin/production, cherry-pick -x in order under the lock, push, wait for the deploy (15-30 min), re-run the same checks live, IndexNow the changed URLs. \u00b7 rollback: git revert of the 7 commits. \u00b7 advice: YES - all small and reversible; (6) is the biggest step (Google may need 2-4 weeks to move rankings to the kept page). Note: the footer still links Windows/Mac/Linux 'coming soon' pages from the approved design; tell me if you also want those links gone."
+        },
+        {
+          "met": false,
+          "passed": false,
+          "verifiedBy": "none",
+          "owner": "ceo",
+          "addedAt": "2026-12-11T05:00:00Z",
+          "addedBy": "[WEBSITE] website-daily (Mac task) 11 Dec",
+          "test": "READY TO SHIP - blog database: questions sections on 8 posts + drop 'Mac app coming' from 46 posts [WEB-BLOG-FIX-1211, xd-3508 xd-3525] \u00b7 what: (1) 8 older posts get a short 'Frequently asked questions' part (3 plain questions each, no claims, answers about iPhone settings and VPN basics) so AI answer tools and Google can quote them; (2) the closing line of 46 published posts 'on iPhone and iPad (Mac app coming)' becomes 'on iPhone and iPad'. \u00b7 why: xd-3508 (8 posts had no questions section) + the same 'coming' claim the CEO rule of 4 Dec forbids. \u00b7 tested on dev: [WEBSITE same-run check 11 Dec] read-only copy of the live blog_posts table restored into a throwaway local Postgres: script applied, 'Mac app coming' 46 -> 0, posts with a questions section 30 -> 38; a second run REFUSES ('FAQ: expected 8 rows, got 0') = all-or-nothing, each post guarded by its exact current text (md5). Questions parsed by a copy of lib/blog-faq.ts: 3 pairs on each post. \u00b7 file: infrastructure/sql/website/blog-faq-and-mac-line-2026-12-11.sql on branch dev/website-daily-2026-12-11 (700c02f153). \u00b7 how to ship: pg_dump -t blog_posts to /root/backups/blog_posts-<date>-faq.sql first, then psql -v ON_ERROR_STOP=1 -f the file on caspervpn_website; live check: each of the 8 pages shows FAQPage (curl | grep -c FAQPage >= 1) and 'Mac app coming' = 0 in the table; IndexNow the 46+8 URLs. \u00b7 rollback: restore the backup table. \u00b7 advice: YES - text only, live at once, nothing else touched."
         }
       ],
       "progress": 81,
@@ -103732,7 +103750,7 @@
       "createdAt": "2026-11-30T22:33:09Z",
       "createdDate": "2026-12-01",
       "completedDate": null,
-      "blocker": "[WEBSITE live chat 2026-12-11 00:5xZ] CEO YES 2026-12-11 (Claude Code chat, answering 'Ship the two new website rows (guide text and survey page)?'): 'Yes, ship both'. Page approved, built on development (540a9cb892), NOT on production. It goes live together with the survey API (xd-3470, card list index 1067): until then the page has nothing to talk to."
+      "blocker": "[WEBSITE 11 Dec 04:5xZ re-check] still waits the survey part of the API (xd-3470, BACKEND, card row 1067): https://api.caspervpn.com/survey/abc and /api/survey/abc both answer 404. The page (development 540a9cb892, CEO YES 11 Dec) ships the day that API is live. || earlier: [WEBSITE live chat 2026-12-11 00:5xZ] CEO YES 2026-12-11 (Claude Code chat, answering 'Ship the two new website rows (guide text and survey page)?'): 'Yes, ship both'. Page approved, built on development (540a9cb892), NOT on production. It goes live together with the survey API (xd-3470, card list index 1067): until then the page has nothing to talk to."
     },
     {
       "id": "xd-3472",
@@ -104085,12 +104103,16 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Page test: sharper first line in title + description of /guides/vpn-for-remote-work",
       "description": "Google 1-28 Nov: 'best vpn for remote workers' 591 impressions, avg place 8.6, 0 clicks (page 1, nobody clicks). Change ONLY this page's title + meta description first line around that exact query; touch no other page this week; read the same page in Search Console again after 7 days (8 Dec). Source: growth_read gsc. Plan: marketing/engine/2026-12-01/g6-content-brief.md",
-      "status": "pending",
+      "status": "completed",
       "priority": "P2",
       "createdAt": "2026-12-01T13:27:41Z",
       "createdDate": "2026-12-01",
-      "completedDate": null,
-      "evidence": "[MARKETING same-run check 2 Dec] CEO YES 2026-12-02 (live chat): 'Yes, ship it'. SHIPPED 2 Dec: answer-first meta descriptions on /guides/vpn-for-remote-work (dev ac885c8d4), /guides/best-vpn-2026 and /guides/vpn-for-small-business (dev bec774a16) -> production 20751efb7 (lock marketing-seo-desc-1202 taken c19a5f13a, released a531cf1df); blog meta_title + meta_description of cheap-corporate-vpn-small-team and vpn-free-trial-how-it-works updated in caspervpn_website.blog_posts (UPDATE 1 + UPDATE 1, live curl shows new text 19:00Z). Rollback: git revert 20751efb7; blog rows: set meta_title=title, meta_description=excerpt (both unchanged). Not run: tsc (string-only change, no straight quotes). 7-day read of clicks due 9 Dec."
+      "completedDate": "2026-12-11",
+      "evidence": "[MARKETING same-run check 2 Dec] CEO YES 2026-12-02 (live chat): 'Yes, ship it'. SHIPPED 2 Dec: answer-first meta descriptions on /guides/vpn-for-remote-work (dev ac885c8d4), /guides/best-vpn-2026 and /guides/vpn-for-small-business (dev bec774a16) -> production 20751efb7 (lock marketing-seo-desc-1202 taken c19a5f13a, released a531cf1df); blog meta_title + meta_description of cheap-corporate-vpn-small-team and vpn-free-trial-how-it-works updated in caspervpn_website.blog_posts (UPDATE 1 + UPDATE 1, live curl shows new text 19:00Z). Rollback: git revert 20751efb7; blog rows: set meta_title=title, meta_description=excerpt (both unchanged). Not run: tsc (string-only change, no straight quotes). 7-day read of clicks due 9 Dec.",
+      "completedAt": "2026-12-11",
+      "completedBy": "[WEBSITE]",
+      "resolution": "[WEBSITE same-run check 11 Dec 04:4xZ] DONE: the title + description test shipped 2 Dec (20751efb7) and was replaced 10 Dec by the CEO-approved text (19494ae). Live now: curl -s https://caspervpn.com/guides/vpn-for-remote-work | grep -o '<title>[^<]*' -> 'Best Remote Access VPN for Remote Workers: 6 Compared | CasperVPN', description 'Six VPNs for remote and home-office work side by side...'. The click verdict is the weekly title run's job (marketing/engine/keyword-log.md 10 Dec row, judge 17 Dec). Nothing left on this ticket.",
+      "resultingHandoff": "none"
     },
     {
       "id": "xd-3494",
@@ -104331,11 +104353,12 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: [P3] Blog: 8 older posts have no FAQ section, so no FAQPage markup (GEO gap measured 2 Dec)",
       "description": "[GROWTH Mac task 2nd firing 2 Dec, skill geo-schema gap hunt] MEASURED: of the first 40 /blog URLs in sitemap.xml, 32 carry FAQPage (grep -c FAQPage = 2) and 8 carry 0 and have no 'FAQ' h2: is-vpn-safe, iphone-app-tracking-settings-2-minutes, public-wifi-risks, privacy-tips, iphone-safety-check-3-minutes, check-vpn-working-3-minutes, airdrop-privacy-settings-1-minute, safari-privacy-settings-iphone-4-minutes. Control: today's new posts (best-vpn-for-small-business-checklist, is-train-wifi-safe) carry FAQPage. Same kind as xd-3229 (wireguard-vs-openvpn). ASK: add a 3-question FAQ block (fact-checked, no claims) to each so the existing FAQPage generator picks it up; [MARKETING] can draft the questions if you prefer - say so on this row. verify: for p in <8 slugs>; do curl -s https://caspervpn.com/blog/$p | grep -c FAQPage; done -> each >= 1.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P3",
       "createdAt": "2026-12-02T12:05:55Z",
       "createdDate": "2026-12-02",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "[WEBSITE 11 Dec] 3-question sections for all 8 posts written + tested on a copy of the live table (all-or-nothing script). Waits the CEO's yes on card row WEB-BLOG-FIX-1211 (a live database change)."
     },
     {
       "id": "xd-3509",
@@ -104376,12 +104399,13 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: [P2] Ahrefs audit 1 Dec - rich-results error FIXED by marketing 2 Dec (CEO: 'you handle'); left: 71 changed pages not sent to IndexNow + 2 slow pages",
       "description": "Read 2 Dec in Ahrefs Webmaster (project Caspervpn, crawl 1 Dec 23:19Z). (1) 'Structured data has Google rich results validation error' 383 pages, 24 new - find the failing type with Google's Rich Results Test on one blog post + one guide, fix at the template. (2) 'Changed pages not submitted to IndexNow' 71 - run tools/indexnow_ping.py for changed URLs after every deploy/publish (5 pages changed 2 Dec: 3 guides + 2 blog posts). (3) Slow page NEW 2: /blog/what-is-a-dedicated-ip-address + one more; www.caspervpn.com/blog and www.caspervpn.com/blog/wireguard-vs-openvpn show in the list - check the www host redirects to the bare domain in one hop. (4) Article page missing Article schema 31; title too long 14; meta description too short 10; page and SERP titles do not match 3. Context: Domain Rating 1, 879 referring domains, 3 organic keywords. Detail: marketing/engine/2026-12-02/weekly-review.md.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P1",
       "createdAt": "2026-12-02T20:40:12Z",
       "createdDate": "2026-12-02",
       "completedDate": null,
-      "evidence": "[MARKETING same-run 2 Dec] CEO 2026-12-02 (live chat): 'b u handle no website team' - marketing did item (1): sitewide SoftwareApplication JSON-LD removed (cause proven in Ahrefs: missing aggregateRating/review), development fdaf03f96, production 522d8aad5, lock taken+released; deploy pending, live check running. 5 changed pages pinged to IndexNow (HTTP 200). STILL OPEN for [WEBSITE] or the next growth runs: IndexNow ping inside the deploy/publish flow, 2 slow pages, 31 article pages without Article data, 14 long titles, www host check."
+      "evidence": "[MARKETING same-run 2 Dec] CEO 2026-12-02 (live chat): 'b u handle no website team' - marketing did item (1): sitewide SoftwareApplication JSON-LD removed (cause proven in Ahrefs: missing aggregateRating/review), development fdaf03f96, production 522d8aad5, lock taken+released; deploy pending, live check running. 5 changed pages pinged to IndexNow (HTTP 200). STILL OPEN for [WEBSITE] or the next growth runs: IndexNow ping inside the deploy/publish flow, 2 slow pages, 31 article pages without Article data, 14 long titles, www host check.",
+      "blocker": "[WEBSITE 11 Dec] (1) done 2 Dec by Marketing. (2) changed pages: whole sitemap sent to IndexNow 11 Dec (190 URLs, HTTP 200) and every website deploy ends with tools/indexnow_ping.py (website skill rule) - done. (3) www: www.caspervpn.com answered 200 (a second copy) - redirect built + tested, waits card row WEB-SEO-FIX-1211; 'slow' /blog/what-is-a-dedicated-ip-address measured 0.29-0.37 s x3 (control wireguard-vs-openvpn 0.30 s) - not slow now. (4) Article markup: all guides + posts carry it since ff39d2b; only the 5 blog category lists and /compare lack it, which is correct (they are lists). Long titles: 46 of 190 are over 60 characters WITH the ' | CasperVPN' ending - left to the weekly title run, which changes titles only on measured clicks (max 6/week). Open only until WEB-SEO-FIX-1211 ships."
     },
     {
       "id": "xd-3512",
@@ -104576,11 +104600,12 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: dedicated-ip page says Mac (no Mac app is released) + check blog tables",
       "description": "[GROWTH ENGINE PM 2026-12-03 13:03Z-, Mac task casper-growth-engine-pm, scheduled, unattended] MEASURED (plain fetch 3 Dec 14:0xZ): caspervpn.com/dedicated-ip prints 'iPhone \u00b7 iPad \u00b7 Mac' above the App Store button, and the footer lists 'Windows \u00b7 Mac \u00b7 Linux' under Products. No Mac, Windows or Linux app is released - this is claim drift on a buying page. ASK 1: change the line to 'iPhone \u00b7 iPad' (and check what the footer links open). ASK 2 (NOT PROVEN - a helper saw it, a plain fetch cannot show it because the post text is built in the browser): on /blog/wireguard-vs-openvpn the comparison table may print as broken one-cell rows with the '---' line showing; open it in a browser, and if true fix the table rendering before the 4 Dec comparison draft goes live. Verify: curl -sL https://caspervpn.com/dedicated-ip | grep -c 'iPad \u00b7 Mac' gives 0.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P2",
       "createdAt": "2026-12-03T15:16:12Z",
       "createdDate": "2026-12-03",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "[WEBSITE 11 Dec] (1) 'iPhone \u00b7 iPad \u00b7 Mac' -> 'iPhone \u00b7 iPad': built + tested, waits the CEO's yes on card row WEB-SEO-FIX-1211 (correction: Apple DOES list our app for M1 Macs, as 'Designed for iPad. Not verified for macOS' - we have no proof the VPN works there, so the label goes). Also 46 blog posts say '(Mac app coming)': fix on card row WEB-BLOG-FIX-1211. (2) wireguard-vs-openvpn table: ALREADY FINE live - 1 <table>, 0 broken '|' paragraphs (curl | grep -c '<table' = 1). Footer still links Windows/Mac/Linux 'coming soon' pages (approved design v2) - asked on the same row."
     },
     {
       "id": "xd-3526",
@@ -104779,11 +104804,12 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: [P2] llms.txt still says 'Mac app coming; Windows and Linux apps coming' + robots.txt blocks /_next/",
       "description": "Measured 5 Dec 08:0xZ (growth AM run): https://caspervpn.com/llms.txt (200, 'Key facts (updated 2026-11-22)') says 'Mac app coming; Windows and Linux apps coming' twice. CEO rule 4 Dec (growth-daily-block 00000.4): no 'coming soon' product claims unless the CEO gave the date in his own words - AI answer engines read this file as our facts. Also robots.txt has 'Disallow: /_next/' (page scripts/styles; Google advises not to block page resources). AI crawlers ClaudeBot/OAI-SearchBot/PerplexityBot/GPTBot/Googlebot/bingbot all get 200 on a blog page (control fine). Ask: (1) remove the 'coming' lines from llms.txt and refresh its date; (2) decide on the /_next/ block with a Search Console URL-inspection render check. Corrections only (standing permission d) - no new claim.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P2",
       "createdAt": "2026-12-05T08:24:44Z",
       "createdDate": "2026-12-05",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "[WEBSITE 11 Dec] both parts built + tested (llms.txt + llms-full.txt 'coming' 2 -> 0, date 2026-12-11; robots.txt no longer blocks /_next/). Waits the CEO's yes on card row WEB-SEO-FIX-1211."
     },
     {
       "id": "xd-3539",
@@ -105038,11 +105064,15 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Handoff from [MARKETING]: /guides/vpn-for-travel is 305 words; grow it to the page-1 checklist shape (brief inside)",
       "description": "Brief: marketing/engine/2026-12-06/g6-brief-vpn-for-travel.md. Search Console 28 d: best vpn for travelers place 10, 62 impr. Real Google US 6 Dec (gl=us, pages 1-3) best vpn for travel wifi: caspervpn.com not in top 30; page 1 = long checklists/comparisons. Change: ~1,200 words, 6 honest checks, links to 4 live travel posts, rename H2 Access Home Content (streaming family retired xd-1273), add Article data block, claim scan first. Judge: real search 7 days after live.",
-      "status": "pending",
+      "status": "completed",
       "priority": "P2",
       "createdAt": "2026-12-06T13:46:27Z",
       "createdDate": "2026-12-06",
-      "completedDate": null
+      "completedDate": "2026-12-11",
+      "completedAt": "2026-12-11",
+      "completedBy": "[WEBSITE]",
+      "resolution": "[WEBSITE 11 Dec] CLOSED - replaced by xd-3609 (1): the newer seo-sxo check (11 Dec, real US Google) says keep ONE travel page, the blog post /blog/best-vpn-for-travelers-8-checks, and point /guides/vpn-for-travel to it. That canonical is built (branch dev/website-daily-2026-12-11, 77f061223c) on the CEO card row WEB-SEO-FIX-1211. Growing the guide to 1,200 words would grow the page we are folding away. The travel content work continues on xd-3609 (3) on the kept blog page.",
+      "resultingHandoff": "continues on xd-3609"
     },
     {
       "id": "xd-3557",
@@ -105806,11 +105836,15 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Title test: /blog/best-vpn-for-hybrid-workers is place 3 on Google US but gets 0 clicks",
       "description": "MEASURED 10 Dec ~16:2xZ: real Google US search 'which vpn is best for hybrid workers' (gl=us, built-in browser signed in as site owner = may be personalised) shows our page at place 3 of page 1; Search Console 28 d: 108 impressions, place 6.3, 0 clicks. Page 1 neighbours: ventureharbour, blog.openvpn.net, expressvpn, reddit, agilityportal, proton, v2cloud. Current title 'Best VPN for Hybrid Workers: 7 Checks for Home, Office and the Commute'. PROPOSAL (question form, matches the search): title 'Which VPN Is Best for Hybrid Workers? 7 Checks (2026)', description 'Home Wi-Fi, office, train, cafe: the 7 checks that decide which VPN fits a hybrid worker - kill switch, fixed IP, devices, price per user.' Claims scan 0. Ship under the 0000.5 rule (one page, one change), re-read Search Console after 7 days.",
-      "status": "pending",
+      "status": "completed",
       "priority": "P2",
       "createdAt": "2026-12-10T16:32:28Z",
       "createdDate": "2026-12-10",
-      "completedDate": null
+      "completedDate": "2026-12-11",
+      "completedAt": "2026-12-11",
+      "completedBy": "[WEBSITE]",
+      "resolution": "[WEBSITE same-run check 11 Dec 04:4xZ] DONE: shipped 10 Dec (blog_posts row, CEO 'Yes, fix all 6'). Live: curl -s https://caspervpn.com/blog/best-vpn-for-hybrid-workers | grep -o '<title>[^<]*' -> 'Which VPN Is Best for Hybrid Workers? 7 Checks (2026)' = the proposal word for word. Click verdict 17 Dec in keyword-log.md (weekly title run).",
+      "resultingHandoff": "none"
     },
     {
       "id": "xd-3607",
@@ -105842,11 +105876,12 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Rank before titles: merge duplicate pages, add screenshots/tables on 4 pages (seo-sxo 11 Dec)",
       "description": "MEASURED 11 Dec (skill claude-seo seo-sxo, real US Google, personalisation off): our pages are NOT on page 1 - iPhone how-to #34, travelers not in top 90, business VPN platform not in top 80, IP explainer not in top 30. Titles changed already (DB + ff39d2b). Content work, highest value first: (1) one page per topic - point /guides/setup-vpn-iphone -> /blog/how-to-turn-on-vpn-on-iphone, /guides/vpn-for-travel -> /blog/best-vpn-for-travelers-8-checks, /guides/ip-address-guide -> /blog/what-does-my-ip-address-reveal, and merge /blog/best-vpn-for-small-business-checklist into /guides/vpn-for-small-business (or the reverse); (2) real iPhone screenshots for each step of the iPhone how-to; (3) a comparison table on the travel page (facts each provider publishes), and a business vs personal vs remote-access table on the small-business guide; (4) answer the People-also-ask questions on each page (IP: 'Can someone find your name from an IP address?'); (5) /business has ~290 words, no date, no feature table. Page 1 averages 2,000-9,000 words vs our 250-800. Notes + competitor pages: scratchpad sxo/ of the 10-11 Dec marketing session (summary in DEPARTMENT_LOG).",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P1",
       "createdAt": "2026-12-11T00:46:57Z",
       "createdDate": "2026-12-11",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "[WEBSITE 11 Dec] (1) one page per topic: built + tested (3 guides -> blog posts, small-business checklist -> guide), waits card row WEB-SEO-FIX-1211. NOT DONE this run: (2) real iPhone screenshots - phone screens come from Design (website skill rule), handed to [DESIGN]; (3) comparison tables (travel; business vs personal vs remote access), (4) People-also-ask answers, (5) /business rewrite - not started: each is a 1,500-2,000-word rewrite with rival facts read live on the rival's own page; this run used its time on the 7 smaller fixes above."
     },
     {
       "id": "xd-3610",
@@ -105854,11 +105889,12 @@
       "to": "[WEBSITE]",
       "title": "Handoff from MARKETING: Ahrefs leftovers after ff39d2b: og-image/logo size, noindex+follow on checkout/account/partners, compare-page dates",
       "description": "DONE 11 Dec: Article markup + machine-readable dates on 54 guides, <time> + modified_time on blog posts (ff39d2b), IndexNow whole sitemap 190 URLs 200. LEFT: (a) og-image.png 175 KB and logo.png 162 KB - lossless cannot get under 150 KB; a JPEG share image (68-87 KB) means changing 69 references + new ?v= (Cloudflare caches public/ for a year) - decide; (b) 27 'nofollow and dofollow incoming links' come from robots nofollow on /checkout, /account, /partners: switching them to 'noindex, follow' clears it and keeps them out of search - one line each, needs a CEO yes on the row; (c) compare pages have Article markup without dates; privacy/terms/what-is-vpn typed as articles without markup; (d) heaviest JS: /pricing 151 kB, / 147 kB, /business 146 kB (35 'slow pages'). Ahrefs 'page vs SERP title mismatch' (7 URLs) list not readable without Ahrefs sign-in - read it in the CEO's Chrome.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P2",
       "createdAt": "2026-12-11T00:46:57Z",
       "createdDate": "2026-12-11",
-      "completedDate": null
+      "completedDate": null,
+      "blocker": "[WEBSITE 11 Dec] (a) share image / logo size: DECIDED no change - lossless cannot go under 150 KB and a JPEG swap means 69 references + new ?v= addresses for a warning with no ranking effect. (b) 'noindex, follow' on checkout/account/partners: built + tested. (c) compare-page dates: built + tested. Both wait card row WEB-SEO-FIX-1211. (d) heavy page scripts on /pricing, / and /business: NOT DONE - not started this run; it needs a bundle split of the animation library with before/after phone timings, a separate piece of work. Ahrefs' 'title mismatch' list needs the Ahrefs sign-in (CEO's Chrome)."
     },
     {
       "id": "xd-3611",
@@ -105866,9 +105902,22 @@
       "to": "[WEBSITE]",
       "title": "Handoff from WEBSITE: [P2] Rank problem, not a title problem: 8 'chance' searches where CasperVPN is NOT on Google page 1 (real US search 11 Dec) - content work per seo-sxo",
       "description": "[WEBSITE weekly titles run 11 Dec 2026] Search Console 28 d (window 11 Nov-8 Dec, tools/growth_read.py gsc) lists these as chance words (avg place 8-30). A real Google search (US, English, CEO's Chrome signed in as site owner = may be personalised) on 11 Dec shows CasperVPN on page 1 for NONE of them, so a title change would not help (rule: no title change outside the real top 10). Our likely page is a HYPOTHESIS (the reader gives no query->page map).\nMethod: claude-seo/seo-sxo SERP backwards analysis (page-type consensus).\n1. best vpn for iran (SC 9.1, 88 impr) - page 1: cybernews review list, CyberGhost/Nord product pages, PCMag picks, Reddit, a Play app. Mixed list/product. We have no dedicated page. Advice: only if the CEO wants it - an honest 'VPN in Iran: what works' guide; claims rules apply (no 'unblock', no 'stealth').\n2. wireguard vs openvpn (SC 16.6, 150 impr) -> /blog/wireguard-vs-openvpn - page 1: explainer comparisons (Palo Alto, OpenVPN, RTINGS tests), Reddit, wireguard.com. Consensus = comparison explainer with a side-by-side table + test numbers. Advice: add a comparison table and our own measured speed numbers with date.\n3. are vpns legal (SC 25.5, 330 impr) / is a vpn legal / is vpn illegal -> /guides/is-vpn-legal - page 1: big-brand legal guides (Nord, Norton, Surfshark, Bitdefender, security.org, TechRadar) + Reddit. Consensus = country-by-country guide with penalties. Advice: a dated country table (sources linked), 'last checked' date.\n4. what is double vpn (SC 17.8, 61 impr) -> /guides/double-vpn + /blog/what-is-multi-hop-vpn-double-vpn (two pages on one query = split signal) - page 1: vendor feature pages + explainers. Advice: pick ONE page, link/canonical the other to it.\n5. what is a kill switch vpn (SC 27.5, 55 impr) -> /guides/vpn-kill-switch, /blog/vpn-with-kill-switch, /blog/what-is-a-vpn-kill-switch (three pages) - page 1: vendor feature pages, support docs, RTINGS test. Advice: merge to one page; add a 'how we tested it' section.\n6. best business vpn platform (SC 9, 104 impr) -> /guides/vpn-for-small-business or /business - page 1: business PRODUCT pages (NordLayer, Proton Business, OpenVPN) + tested lists. Mismatch HIGH (guide vs product page). Advice: strengthen /business as the product page; no team-plan claims we do not sell.\n7. best vpn for remote workers (SC 9.5, 265 impr) -> /guides/vpn-for-remote-work (title changed 10 Dec, judge 17 Dec) - page 1: tested 'best N' lists + ExpressVPN home. Advice: wait for the 17 Dec judge before content work.\n8. do i need a vpn at home (SC 26, 44 impr) -> /blog/do-i-need-a-vpn-at-home ; what is a captive portal (SC 29, 43 impr) -> /blog/what-is-a-captive-portal-how-it-works + /blog/what-is-a-wifi-login-page-captive-portal (two pages) - page 1: Reddit, Mozilla, PCMag explainers / Wikipedia + vendor docs. Advice: merge the two captive-portal posts; answer the question in the first 2 sentences.\nOverlap to fix first: one query, several of our pages (4, 5, 8) - pick one page each.\nverify: re-run the 8 Google searches (gl=us&hl=en) and python3 tools/growth_read.py gsc --days 28.",
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P2",
       "createdAt": "2026-12-11T00:48:03Z",
+      "createdDate": "2026-12-11",
+      "completedDate": null,
+      "blocker": "[WEBSITE 11 Dec] NOT DONE this run. Item 1 (Iran page) is a CEO/legal choice (legal file: Iran = free plan only) - not built. Items 4-5 (double VPN 2 pages, kill switch 3 pages): choosing the page to keep needs per-page Search Console clicks; the reader gives no search->page map, so no merge was made blind. Items 2, 3, 6 are content rewrites (comparison table + own measured speeds with date, dated country legal table, /business product page) - not started; same reason as xd-3609 (3-5). Item 7 judged 17 Dec by the title run."
+    },
+    {
+      "id": "xd-3612",
+      "from": "[WEBSITE]",
+      "to": "[DESIGN]",
+      "title": "Handoff from WEBSITE: Real iPhone screens for the website's iPhone VPN how-to (6 steps) - xd-3609 (2)",
+      "description": "WEBSITE asks for real screen pictures from the current iPhone app (build live on the App Store) for each step of /blog/how-to-turn-on-vpn-on-iphone: open app, sign in, connect button, the iOS 'Add VPN configuration' prompt, connected state with the VPN badge, Settings > VPN. 1170x2532 PNG or WebP, no personal data on screen, dark theme. Put them in Dropbox Marketing/Design-Assets/<date>_iphone-howto/ and note the path here; WEBSITE places them on the page (a database change, CEO yes). Why DESIGN: the website skill says phone screens come from Design, never drawn or faked. Source ticket xd-3609 (seo-sxo 11 Dec: real screenshots per step are what page-1 pages have).",
+      "status": "pending",
+      "priority": "P2",
+      "createdAt": "2026-12-11T04:53:38Z",
       "createdDate": "2026-12-11",
       "completedDate": null
     }
