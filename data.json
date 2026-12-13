@@ -106794,6 +106794,18 @@
       "completedDate": null,
       "notes": "[BACKEND backend-daily 13 Dec 04:1x-05:xxZ, Mac task, scheduled, unattended] BUILT + TESTED ON DEV: Referrals:GiftCodes \"CODE:maxClaims:yyyy-MM-dd;...\" (development 5b149320e6) - 30 Premium days AT the claim through the normal invite link/app flow, one code per outlet, cap + end date, once per account, never over an App Store/Play plan, no payer row; off until a code is set, no database change. Tests 2 new, control (cap removed) red, suite 2037. Dev: test server 13 Dec 04:3xZ (development 5b149320e6, test code DEVPRESS cap 2): start line giftCodes=1; unknown code 404; account A claim 200 GIFT_GRANTED (30 days on top of its 7-day trial = 37 days left); A again 409 ALREADY_REFERRED; B 200; C 409 GIFT_FULL; 2 rows rewarded/gift_link; both marker events written; test rows removed and settings restored (giftCodes=0). New code in the test API, not on production (marker string 2 vs 0, control string 2/2). READY TO SHIP row GIFT-LINK-1213 on the CEO card.",
       "blocker": "waits the CEO YES on card row GIFT-LINK-1213 (READY TO SHIP, added 13 Dec)"
+    },
+    {
+      "id": "xd-3647",
+      "from": "[CTO]",
+      "to": "[DEVOPS]",
+      "title": "Handoff from CTO: [P2] Browser-extension proxies on Tokyo and Hong Kong forward login guesses to the API in bursts; it set off the API error alarm",
+      "description": "Found by the 13 Dec system check (L4), read-only. MEASURED: nginx api_ssl_access.log(.1) shows /api/servers/proxy-auth (Squid sign-in helper casper-proxy-auth.py, UA Python-urllib/3.10) called ONLY in two bursts on 12 Dec: 14:45-14:46Z from Tokyo 103.106.228.235 and 23:27-23:28Z from Hong Kong 203.23.128.214. Totals over the two log days: 400x200, 318x429 (API 'Rate limit exceeded for client: ip:103.106.228.235'), 528x503 (nginx api_error.log 'limiting requests ... zone=api_limit', rate=10r/s burst=20). Every 200 answered '[browser-proxy] auth ... allowed=False reason=unknown' (no such login) and ProxyCredentials has 0 rows used in 48 h, so NO customer was refused - these are outsiders guessing logins on the public :9443 proxies. No proxy-auth rate-limit lines in api_error.log.2/.3.gz, so this started 12 Dec (hypothesis: the proxy names became known/scanned). Side effect: BackendHTTP5xxBurst fired 14:47Z (max 288 5xx/min) on rate-limit refusals, not on an API fault - a false alarm. ASK: (1) stop each guess reaching the API - Squid negative caching for failed logins and/or fail2ban on repeated 407s per source on the nodes; (2) keep the relay sign-in checks out of the shared per-IP api_limit zone (a real busy node behind one address would be refused the same way) or exclude proxy-auth from the 5xx alarm. Related: xd-3400 (browser proxy follow-ups, deferred). Re-check: grep 'limiting requests' api_error.log | grep proxy-auth | grep -oE 'client: [0-9.]+' | sort | uniq -c.",
+      "status": "pending",
+      "priority": "P2",
+      "createdAt": "2026-12-13T05:49:40Z",
+      "createdDate": "2026-12-13",
+      "completedDate": null
     }
   ],
   "importantNotes": [
