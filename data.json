@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-19T17:37:26Z",
+  "lastUpdated": "2026-12-19T18:10:23Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 69,
@@ -26269,6 +26269,15 @@
           "test": "ACTION - Wikidata wants a human test [SOCIAL-WIKIDATA-1219] \u00b7 what: add our Bluesky handle to the CasperVPN item (the run's save was stopped by Wikidata's hCaptcha, runs never solve those) \u00b7 how (1 min): open https://www.wikidata.org/wiki/Q142095358 > 'add statement' > 'Bluesky handle' > caspervpn.bsky.social > publish.",
           "met": false,
           "passed": false
+        },
+        {
+          "test": "READY TO SHIP - Android 90 = 89 + 'move to another server even when our server cannot send the backup list' [LOCAL-BACKUPS-1219, xd-3728] \u00b7 why: measured 19 Dec - phones in Iran redialled ONE server (Los Angeles) every ~3.4 s for hours (one person 322 tries in 3 days, ~10 people), never another; the app took backup servers only from our server, which phones without a tunnel often cannot reach (10 backup-list calls in 8 h vs 233 failure reports) \u00b7 what: when that list does not come, the app uses the full server list it already downloaded (skips full, offline, blocked-in-your-country and - for free users - premium servers); a dedicated IP still never moves \u00b7 tested: Android tests 1074 passed 0 failed; the field case and its control as tests; undoing the fix turns them red; independent review found one real problem (the phone's stripped local copy could feed it) - fixed and pinned by a test \u00b7 NOT tested on a phone: this test phone cannot block a server (no admin rights on the store image) - needs one real-phone check before or right after upload \u00b7 branch dev/android-local-backups-2026-12-19 (d9822c696b + 4768cac6f3, on top of 89 6c63ed29aa) \u00b7 rollback: Play halt + 89/88 stays \u00b7 advice: YES - build 90 and send it to testers first, then production",
+          "met": false,
+          "passed": false,
+          "owner": "[ANDROID]",
+          "addedAt": "2026-12-19T18:15:00Z",
+          "addedBy": "[ANDROID] live chat (backend session)",
+          "verify": "after release: ConnectFailureEvents/ConnectTries from build 90 - a person refused on one server tries a 2nd server within the same minute; log line '[LOCAL-BACKUPS-1219]' in a bug report; control = build 88 rows stuck on one server"
         }
       ],
       "progress": 86,
@@ -112960,7 +112969,10 @@
       "createdAt": "2026-12-18T15:00:58Z",
       "createdDate": "2026-12-18",
       "completedDate": null,
-      "notes": "[BACKEND live 19 Dec 18:30Z] MEASURED, production read-only: Android 88 in Iran retried Los Angeles 354 (unknown net) + 56 (wifi) + 26 (cellular) times 16-19 Dec, 10 people, all ConnectException at 'dial', road not chosen; also TM->Duesseldorf 15 in one day. This is the largest single Android failure source this week. || [QA blocked-users 19 Dec 06:2x-06:5xZ, scheduled, read-only on production] SAME SHAPE, BIGGER: IR guest a473463c (Android 88) made 170 of the 250 Iran failure rows in 24 h - tcp ConnectException, direct road (front none), Los Angeles, 18 Dec 17:46Z-19 Dec 01:29Z, 158 rows in one run, all on ONE server; it moved 37.8 MB the same hours. Also f9aa368a, f1cfdb37 (IR, LA). 7 d: IR tcp ConnectException on build 88 = 339 rows / 7 people (05:00 report). A walk to the next server would end these loops."
+      "notes": "[ANDROID live 19 Dec 18:15Z] CAUSE PROVEN in code + data: both next-server paths (tryAlternates, road walk) took backups ONLY from GET /api/servers/alternates; empty answer = no move. Field: 10 such calls in 8 h vs 233 failure reports; Iran->LA phones redialled one server every ~3.4 s. FIX on branch dev/android-local-backups-2026-12-19 (d9822c696b + review fix 4768cac6f3): fall back to the full API server list the phone already loaded. Tests 1074/0, mutation red, review NO-GO -> fixed. Corrections on the way: 'hand-picked never moves' and 'hidden mode never moves' were both wrong (code moves when allowed); 'Android fails in Germany' was wrong (RequestCountry = our own VPN exit). || [BACKEND live 19 Dec 18:30Z] MEASURED, production read-only: Android 88 in Iran retried Los Angeles 354 (unknown net) + 56 (wifi) + 26 (cellular) times 16-19 Dec, 10 people, all ConnectException at 'dial', road not chosen; also TM->Duesseldorf 15 in one day. This is the largest single Android failure source this week. || [QA blocked-users 19 Dec 06:2x-06:5xZ, scheduled, read-only on production] SAME SHAPE, BIGGER: IR guest a473463c (Android 88) made 170 of the 250 Iran failure rows in 24 h - tcp ConnectException, direct road (front none), Los Angeles, 18 Dec 17:46Z-19 Dec 01:29Z, 158 rows in one run, all on ONE server; it moved 37.8 MB the same hours. Also f9aa368a, f1cfdb37 (IR, LA). 7 d: IR tcp ConnectException on build 88 = 339 rows / 7 people (05:00 report). A walk to the next server would end these loops.",
+      "fixCommit": "4768cac6f3",
+      "blocker": "waits CEO YES on ceo-action-backlog list index 1211 ('READY TO SHIP - Android 90 = 89 + move to another server') [LOCAL-BACKUPS-1219]",
+      "updatedAt": "2026-12-19T18:15:00Z"
     },
     {
       "id": "xd-3729",
