@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-21T10:23:04Z",
+  "lastUpdated": "2026-12-21T13:19:46Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 69,
@@ -113382,13 +113382,14 @@
       "id": "xd-3748",
       "from": "[[SUPPORT]]",
       "to": "[[IOS]]",
-      "title": "Handoff from [SUPPORT]: P1 READY TO BUILD (BARE-ROAD-1221): iPhone 135 users in free countries (UK, Saudi) refused every server with nothing dialled - fix on dev/ios-bare-road-1221-2026-12-21",
+      "title": "P1 READY TO BUILD (BARE-ROAD-1221, 3 commits to cf4cd7eb82): iPhone refuses the server's own road in free countries AND the Gulf (UK, Saudi) - fix on dev/ios-bare-road-1221-2026-12-21 | LEFT: only CEO/phone/store - add to next build, phone test, CEO yes",
       "description": "[SUPPORT support-tickets-3h 2026-12-21 ~11:45Z] FIX WRITTEN, READY TO BUILD into the next iPhone build (on top of 138). Branch dev/ios-bare-road-1221-2026-12-21 commit 0335c50eac (base origin/dev/ios-137-invite-month-2026-12-16; cherry-picks onto 138). PROVEN cause (ConnectTries + the phones' own logs in BugReports): b8d7ba53 (UK, phone region EG, iPhone 135, 17 Dec) and d51d9bc4 (Saudi Arabia, iPhone 135, 19 Dec), same shape as ef2c688f (US, 131): server answered regionRestricted=false + no hiddenOnly, sent no hidden name (xd-2797 not-restricted first try) and no front (tier None); phone region made the connect hidden-only before any answer ('xd-425: Restrictive region detected (EG)'), so the XD-3503 road check refused the bare address on all 6 servers: '[XD-3503] <server>: no hidden road left for this try' x6, CasperCloakHidingError:1, nothing dialled, 0 data, never online after. 7 d iPhone outside RU/IR/CN/LB/MM/TM: road relay-ip with phone region != request country = 7 users, 25 tries, 0 OK, all 7 with this error. FIX: HiddenOnlyPolicy.roadHiddenOnly - not hidden-only for THIS dial when this server answered false in this connect AND MultiHopManager.backendSaysNotRestricted AND no server ever said hidden-only (HiddenOnlyMemory.everToldHiddenOnly). No answer still fails closed; RU/CN/IR (told restricted) unchanged; protocol walk unchanged. PROOF: tools/ios-tests/xd3503/run.sh 94 pass / 0 fail (8 new), wiring 33/33; control at parent does not compile; xcodebuild arm64 sim 0 errors. Second reader (not the author): OK with nits; medium finding (new install in Russia on a server with no hidden names) closed by the not-restricted condition + test. Nit left: HiddenOnlyMemory.remember does an unlocked read-modify-write (old race; the new guard reads it). NOT on a device. LEFT: [IOS] add to the next build, phone test from a not-restricted network with phone region set to a restricted country (control: same phone, region not restricted), CEO yes, store. VALIDATED only when b8d7ba53 / d51d9bc4 (or new people of this kind) show >1 MB on the new build.",
       "status": "pending",
       "priority": "P1",
       "createdAt": "2026-12-21T09:47:54Z",
       "createdDate": "2026-12-21",
-      "completedDate": null
+      "completedDate": null,
+      "notes": " || [SUPPORT live CEO session 2026-12-21 ~13:30Z] WHY IT KEPT COMING BACK (PROVEN, code + live api log): two of our own fixes contradict - server xd-2797/xd-2522 (Oct) hands not-restricted AND Gulf phones (live: SA/OM tier DirectFirst, 'domain=OMITTED first-try country') the no-name road; phone xd-3503 (3 Dec) refuses the no-name road when the phone region is restricted. Part 2 (2d8c35d7ad): road also opens when the server gave no name at all. Part 3 (cf4cd7eb82, after the commit security review): 'no name' counts only when this call's answer came from the server (not cached / stand-in). Tests xd3503 97/0, wiring 35/35; parts 1-2 full app build 0 errors; part 3 (3 lines) NOT compiled as a full app - Mac disk full. Second reader read part 1 only. Left open (server, optional): an explicit 'bare road allowed' field instead of inferring from an empty name list. 7 d real numbers: iPhone hidden mode via front in free countries 106/115 tries OK (42/44 people) = hidden mode itself works; relay-ip 1/39 = this bug. Android relay-ip 'http404' = 15 Play robots/staff, not customers. Per START law 7 (21 Dec) this row is a record of what is left, not a wait on [IOS]: any session may add it to the next build."
     },
     {
       "id": "xd-3749",
@@ -113399,6 +113400,18 @@
       "status": "pending",
       "priority": "P3",
       "createdAt": "2026-12-21T10:05:48Z",
+      "createdDate": "2026-12-21",
+      "completedDate": null
+    },
+    {
+      "id": "xd-3750",
+      "from": "[[SUPPORT]]",
+      "to": "[[ANDROID]]",
+      "title": "Handoff from [SUPPORT]: P1 READY TO BUILD (CANCEL-REPORT-1221): Android users never send reports because the offer shows only when the APP gives up - fix on dev/android-cancel-report-1221-2026-12-21 d27ac12e84 | LEFT: 1 follow-up + phone test + CEO yes + Play",
+      "description": "[SUPPORT live CEO session 2026-12-21] MEASURED (build 90 / 2.6.30, real users outside LB/US, 4 d): 74 people, 24 never got data, 0 bug reports; their rows: user-cancelled 24 people, app-closed-while-connecting 13, walk-end:cancelled 12. LATE-REPORT-1218 (89) offers 'Send report' only when the app gives up; people give up first. Builds <= 88 never showed late failures at all (failures after the tunnel is up went to a flow no screen reads) - that is why real reports stopped at build 68 while our test phone (instant failures) could send. FIX d27ac12e84 (base dev/android-91-trial-leak-2026-12-21 20b35dd5cf): (a) Cancel of a connect waited >= 10 s -> failure line + Send report; (b) app killed mid-connect -> next open shows the line + Send report once. No new strings. PROOF: LateFailureRulesTest 11/0 (4 new), production flavor compiles. Second reader: OK with nits, no crash, no false offer; MEDIUM LEFT: after Cancel the walk may dial once more and the CONNECTING state wipes the line (VpnConnectionManager.cancelConnect -> disconnect only; HomeErrorRules.errorAfter) and the streak can count twice - follow-up: re-show the line when the tap coroutine ends after a cancel, zero connectTapAtMs after use; not written because the Mac disk is full (no compile possible). Not on a device. VALIDATED when real-user BugReports arrive from the build that carries it. Record of what is left (START law 7), not a wait on [ANDROID].",
+      "status": "pending",
+      "priority": "P1",
+      "createdAt": "2026-12-21T13:19:46Z",
       "createdDate": "2026-12-21",
       "completedDate": null
     }
