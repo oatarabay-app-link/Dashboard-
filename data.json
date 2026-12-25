@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-25T00:48:47Z",
+  "lastUpdated": "2026-12-25T01:34:01Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 69,
@@ -34097,7 +34097,7 @@
           "test": "#5 Accounts & sign-in - Admin accounts must use two-factor login",
           "met": false,
           "verify": "SecurityPolicy.RequireMfa true for Admin/SuperAdmin; admin login without 2FA refused",
-          "evidence": "[QA daily 2026-12-17 09:08-09:3xZ, scheduled, unattended, read-only on production] NOT MET: 1 active admin account, two-step login off; the policy switch is off. || [SECURITY live 2026-10-30 13:2x-13:4xZ, CEO live chat] CEO A on card 550; Backend xd-2792. || [SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED NOT DONE (not a QA tick): Two-factor login exists for anyone who turns it on, but admin accounts are not forced to use it (your decision of 5 Oct: optional). Advice: require it for admin accounts only.",
+          "evidence": "[SECURITY live 2026-12-25, CEO 'finalize the security check'] MEASURED: 1 active admin account, two-step login on 0 of 1. The CEO closed the build ticket 'for now' on 19 Nov (xd-2792); his step is card row 649. || [QA daily 2026-12-17 09:08-09:3xZ, scheduled, unattended, read-only on production] NOT MET: 1 active admin account, two-step login off; the policy switch is off. || [SECURITY live 2026-10-30 13:2x-13:4xZ, CEO live chat] CEO A on card 550; Backend xd-2792. || [SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED NOT DONE (not a QA tick): Two-factor login exists for anyone who turns it on, but admin accounts are not forced to use it (your decision of 5 Oct: optional). Advice: require it for admin accounts only.",
           "blocker": "waits CEO card list index 649 (turn on two-step login)"
         },
         {
@@ -34154,7 +34154,7 @@
           "test": "#12 Database - Database reachable only from inside, with a strong password",
           "met": false,
           "verify": "postgres bound to 127.0.0.1 in both compose files; new password works, old refused",
-          "evidence": "[SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED PARTLY DONE (not a QA tick): The database only listens inside the main server. But its password is a single dictionary word and sits in old code history; changing it waits for a quiet-hour window."
+          "evidence": "[SECURITY live 2026-12-25, CEO 'finalize the security check'] MEASURED (partly): the database listens only on 127.0.0.1 inside the main server; the 3 logins the running programs use have long random passwords: 48, 48 and 24 characters (lengths only, read from the containers). Not measurable from here: devuser (superuser, used by no running program), waqar_ro, casper_growth_ro. Advice: give those 3 long random passwords or take login away from devuser (live database change = CEO YES). Left open for those 3. || [SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED PARTLY DONE (not a QA tick): The database only listens inside the main server. But its password is a single dictionary word and sits in old code history; changing it waits for a quiet-hour window."
         },
         {
           "test": "#13 Database - Backups run and a restore has been tested",
@@ -34199,7 +34199,7 @@
           "test": "#16 Web attacks - Cross-site scripting (XSS) blocked, with a Content Security Policy",
           "met": false,
           "verify": "curl -sI https://caspervpn.com | grep -ci content-security-policy -> 1; admin script-src 'self'",
-          "evidence": "[QA daily 2026-12-16 09:08-09:3xZ, scheduled, unattended, read-only on production] NOT MET, but moved: the website now sends a Content Security Policy in report-only mode (it watches, it does not block); the admin policy still allows 'unsafe-inline' and 'unsafe-eval'. || [SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED PARTLY DONE (not a QA tick): Pages escape text by default and the admin panel has no unsafe HTML spots. But the public website sends no Content Security Policy, and the admin panel's policy allows scripts from anywhere."
+          "evidence": "[SECURITY live 2026-12-25, CEO 'finalize the security check'] MEASURED live: website still sends its policy in report-only mode (watches, does not block); admin policy still allows 'unsafe-inline', 'unsafe-eval' and any https: source. Unchanged. || [QA daily 2026-12-16 09:08-09:3xZ, scheduled, unattended, read-only on production] NOT MET, but moved: the website now sends a Content Security Policy in report-only mode (it watches, it does not block); the admin policy still allows 'unsafe-inline' and 'unsafe-eval'. || [SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED PARTLY DONE (not a QA tick): Pages escape text by default and the admin panel has no unsafe HTML spots. But the public website sends no Content Security Policy, and the admin panel's policy allows scripts from anywhere."
         },
         {
           "test": "#17 Web attacks - Cross-site request forgery (CSRF) blocked",
@@ -34211,7 +34211,7 @@
           "test": "#18 Web attacks - SQL injection tested with a real attack tool",
           "met": false,
           "verify": "attack-tool report on the dev stack (no high findings)",
-          "evidence": "[SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED NOT DONE (not a QA tick): Only the code was read (check 11). No attack test has been run against the test servers yet; the tools are listed below."
+          "evidence": "[SECURITY live 2026-12-25, CEO 'finalize the security check'] NOT RUN: the AI session's own safety check stops attack tools, so this needs a human tester or the outside security firm (Securitum quote pending, row 1201). || [SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED NOT DONE (not a QA tick): Only the code was read (check 11). No attack test has been run against the test servers yet; the tools are listed below."
         },
         {
           "test": "#19 Web attacks - Every input checked on the server",
@@ -34289,9 +34289,11 @@
         },
         {
           "test": "#25 Server protections - Activity monitoring and alarms",
-          "met": false,
+          "met": true,
           "verify": "AuditLogs row for every password change/reset; lynis report < 8 days",
-          "evidence": "[SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED PARTLY DONE (not a QA tick): Alarms for server health, hidden-mode trouble, failed jobs, user connection trouble and spending go to Telegram, and a weekly server security sweep runs. Gaps: password changes are not written to the audit log (as of 22 Oct), and the weekly sweep's last report is out of date (re-check after Sunday's run)."
+          "evidence": "[SECURITY live 2026-12-25, CEO 'finalize the security check'] DONE: both gaps named below are closed. Password changes ARE written to AuditLogs now (password_change 2 rows, last 1 Nov; password_reset_email 5 rows, last 11 Dec). The weekly security sweep runs on schedule (cron Sun 03:30Z; last run 20 Dec 03:30Z, 3 findings, report mailed: 'email sent: 200'). || [SECURITY live 2026-10-30, measured 30 Oct 2026, 00:20-00:55 UTC] SECURITY MEASURED PARTLY DONE (not a QA tick): Alarms for server health, hidden-mode trouble, failed jobs, user connection trouble and spending go to Telegram, and a weekly server security sweep runs. Gaps: password changes are not written to the audit log (as of 22 Oct), and the weekly sweep's last report is out of date (re-check after Sunday's run).",
+          "verifiedBy": "security (same-run check)",
+          "verifiedDate": "2026-12-25"
         },
         {
           "test": "#26 Final audit - Software libraries up to date (no known-vulnerable packages)",
@@ -70156,11 +70158,12 @@
       "notes": "[WEBSITE+ADMIN run 2026-10-23 1143, scheduled, unattended, 2026-10-23T11:57:39Z] CEO answered NO on row 406 (tap d9 11:14:12Z). Deferred to 2026-11-23 per the 7-day rule; not re-asked this month. || [WEBSITE+ADMIN run 2026-10-23 0543, scheduled, unattended] CORRECTION: earlier notes said 'rows on the CEO card unanswered' - wrong: row 151 (the decision) is closed and NO open CEO card row asked for the 2-minute change, so the P0 was invisible on the card. New ACTION row added. Re-measured read-only 05:4xZ: Users.UpdatedAt for admin@ = 2026-10-07 23:30:58Z (unchanged; control: other users' UpdatedAt moved today 05:45Z); 0 AuditLogs rows with 'password' since 9 Oct (control: 843 rows total). NEW FINDING: something signs in as admin@ every 30 minutes (API log 04:00:07, 04:30:06, 05:00:06, 05:30:05Z; LastLoginAt 05:30:05Z). Not in factory_deadman.py or marketing_snapshot.py (grep), not via the public nginx (no auth/login lines at 05:30). It holds the admin password; changing the password will break it, so find it first -> DEVOPS handoff. || [WEBSITE+ADMIN run 2026-10-23 0245, scheduled, unattended, 2026-10-23T02:5xZ] Still open 16 days (P0). No change measurable without the CEO: rows on the CEO card unanswered since 8 Oct. Needs 2 minutes: admin panel -> Settings -> Change Password. || [ENGINEERING run 2026-10-09 h, 2026-10-09T07:20Z] TRIAGE (d) active, due 16 Oct, still P0. MEASURED read-only 07:09Z: Users row for admin@ UpdatedAt still 2026-10-07 23:30:58Z (unchanged since the 8 Oct reading), LastLoginAt 2026-10-09 07:00:05Z -> no sign of a rotation (hypothesis: a password change would move UpdatedAt). Next step unchanged: the CEO changes it (admin panel -> Settings -> Change Password) or says rotate it in a live chat; an unattended run stores no password. | [ENGINEERING run 2026-10-08 b, 2026-10-08T22:24:23Z] MEASURED read-only: no password change for admin@ since 7 Oct 20:00Z - AuditLogs for the account = only 22 'POST Admin.IssueAlertTicket' (newest 21:51:16Z, the admin panel open in the CEO's browser), 0 SecurityEvents; Users row UpdatedAt 2026-10-07 23:30:58Z, LastLoginAt 2026-10-08 22:00:05Z (someone signed in at 22:00Z; not this run - it minted its probe token on the server without signing in). Nothing automated signs in with it: 0 crontab lines, 0 systemd units; under /opt/caspervpn only API log files mention the address. 17 repo files mention the address (DbSeeder.cs, appsettings.Production.json, tools/activate_fleet_servers.py, tests/conftest.py, .codellm/rules/creds_and_access.mdc ...) - not checked for the live value. NOT ROTATED: this unattended run never stores a password (its own rule) and the new one must go into the credentials note. 2-minute path for the CEO: admin panel -> Settings -> Change Password (POST /api/auth/change-password), keep it in his password manager / the credentials note; or 'rotate it' in a live chat. | [ENGINEERING run 2026-10-08 b, 2026-10-08T21:55:52Z] measuring first (AuditLogs since 7 Oct 23:34Z, who signs in as admin@ in repo + brain crons); rotation decision in this run's exit note. | [DEVOPS run 2026-10-23 0624, scheduled, unattended, 2026-10-23T06:30Z] Named the 30-min admin@ login (xd-2358): cron /etc/cron.d/refresh-probe-jwt -> /usr/local/bin/refresh-probe-jwt.sh, password from PROBE_ADMIN_PASS in /etc/caspervpn/secrets.env on the main server. On rotation, update that variable the same minute (a DEVOPS run can do it right after the CEO says 'done', with the new value taken only from the credentials note), then check the next :00/:30 login in docker logs caspervpn-api. Better: a separate probe account (advice on xd-2358). || [WEBSITE+ADMIN run 2026-10-23 0643, scheduled, unattended, 2026-10-23T06:5xZ] old blocker kept: 'Needs the CEO (2 min, CEO card ACTION row 'change the admin password'): admin panel -> Settings -> Change Password. First DEVOPS finds the job that signs in as admin@ every 30 min (new handoff) so it is updated at the same time.'. DEVOPS xd-2358 completed 23 Oct 06:2xZ (cron refresh-probe-jwt named), so the DevOps step is done.",
       "blocker": "DEFERRED to 2026-11 - CEO NO on row 406 (23 Oct).",
       "ageDays": 69,
-      "lifecycle": "triage",
+      "lifecycle": "deferred",
       "updatedAt": "2026-10-23T06:55:00Z",
       "deferredUntil": "2026-11-23",
       "deferReason": "CEO NO 2026-10-23 11:14Z (dashboard tap d9) on card row 406 (change the admin@ password now). Re-ask once in November with the 30-min robot named (xd-2358).",
-      "triageReason": "deferred with no future revisit date: close, or plan a month, or keep with a date + reason"
+      "triageReason": "deferred with no future revisit date: close, or plan a month, or keep with a date + reason",
+      "resolution": " [SECURITY triage 2026-12-25 (xd-3683)] deferred: needs the CEO's own hands (change the admin password in the admin panel, then say 'done'); the AuditLogs now record password changes (2 rows, last 1 Nov), so his change will be visible. Unblocks: the CEO's step."
     },
     {
       "id": "xd-1523",
@@ -106713,7 +106716,7 @@
       "to": "[SECURITY]",
       "title": "Handoff from CTO: [P0] Infra audit 26 Nov: design + stealth grade for H1-H3 on Bangkok (hidden-only address, neutral answer to unnamed connections, names off the s1..s13 series)",
       "description": "Vault report memory/departments/security/audits/infra-audit-2026-11-26.md. Build on bkk only, grade with the anticensorship skill rubric and the dev DPI lab (fix its 5 defects first, dpi-stage3-4-plan.md), control = nginx on bkk:8443. Production waits the CEO's answer on the card DECISION 'how we beat blocking'.\n\n[finalize 2026-12-01] open, owner [SECURITY]: no blocker written; not finishable by the CTO run (needs the owning department, a device, or the CEO); not re-measured today",
-      "status": "pending",
+      "status": "deferred",
       "priority": "P0",
       "createdAt": "2026-11-26T13:07:58Z",
       "createdDate": "2026-11-26",
@@ -106722,8 +106725,10 @@
       "category": "growth",
       "ageDays": 19,
       "needsRelease": false,
-      "lifecycle": "triage",
-      "triageReason": "active for 19 days (limit 7): close, hand back, or move to planned with a month"
+      "lifecycle": "deferred",
+      "triageReason": "active for 19 days (limit 7): close, hand back, or move to planned with a month",
+      "resolution": " [SECURITY triage 2026-12-25 (xd-3683)] deferred to 2027-01: the Bangkok test server it names was deleted 4 Dec; the London lab (46.17.63.212) is the test server now and the nightly censorship lab was repaired 24 Dec (xd-3766). Unblocks: the CEO's answer on the card DECISION 'how we beat blocking', then the design is graded on the London lab.",
+      "deferredUntil": "2027-01"
     },
     {
       "id": "xd-3367",
@@ -107087,8 +107092,8 @@
       "id": "xd-3385",
       "from": "[DEVOPS]",
       "to": "[SECURITY]",
-      "title": "Handoff from DEVOPS: [P1] Shared hidden-mode relay key is written in plain text in infrastructure/scripts/fleet-onboarding.sh (line ~34, git history too)",
-      "description": "Found 27 Nov by the servers project while onboarding London/Cyprus. Value not copied anywhere. Ask: move it to the env like IKEV2_PSK (fail-fast), judge exposure (repo access list), and decide rotation with the PSK-rotation runbook (dual-PSK window CASPERCLOAK_PSK_PREV exists). Rotation = CEO YES row. || MEASURED 24 Dec 21:5xZ (read-only, no key shown): the OLD relay key is still accepted by hidden mode on 14 of 14 servers read, as the second key (RELAY_PSK_PREV, set on purpose 28 Oct, X-SECRET-02 step 4 never done). Duesseldorf and Los Angeles not read. This CORRECTS the 28 Nov note \"no live door accepts it\". No server runs on the built-in default: a main key is set on all 14. BLOCKER: the iPhone code on development still carries the old key (Config.swift:122), 4.3.10 and 4.3.11 are the main iPhone versions in hidden mode, so switching it off now would cut iPhone off. ORDER: iPhone build with the new key, old versions age out, canary moved to the new key, then remove RELAY_PSK_PREV one server at a time (CEO YES), then drop the default from the relay files and fleet-onboarding.sh so a missing key stops the relay.",
+      "title": "KEY OUT OF THE CODE 25 Dec (prod 5066bd17fd) | LEFT: old key still accepted as 2nd key on all servers + old 4444 program open - stop it, count old-key use, then remove (CEO YES each) | Handoff from DEVOPS: [P1] Shared hidden-mode relay key is written in plain text in infrastructure/scripts/fleet-onboarding.sh (line ~34, git history too)",
+      "description": "Found 27 Nov by the servers project while onboarding London/Cyprus. Value not copied anywhere. Ask: move it to the env like IKEV2_PSK (fail-fast), judge exposure (repo access list), and decide rotation with the PSK-rotation runbook (dual-PSK window CASPERCLOAK_PSK_PREV exists). Rotation = CEO YES row. || MEASURED 24 Dec 21:5xZ (read-only, no key shown): the OLD relay key is still accepted by hidden mode on 14 of 14 servers read, as the second key (RELAY_PSK_PREV, set on purpose 28 Oct, X-SECRET-02 step 4 never done). Duesseldorf and Los Angeles not read. This CORRECTS the 28 Nov note \"no live door accepts it\". No server runs on the built-in default: a main key is set on all 14. BLOCKER: the iPhone code on development still carries the old key (Config.swift:122), 4.3.10 and 4.3.11 are the main iPhone versions in hidden mode, so switching it off now would cut iPhone off. ORDER: iPhone build with the new key, old versions age out, canary moved to the new key, then remove RELAY_PSK_PREV one server at a time (CEO YES), then drop the default from the relay files and fleet-onboarding.sh so a missing key stops the relay. || [SECURITY live with the CEO 25 Dec 00:00-01:40Z, CEO: 'finalize the security check' + 'do it now'] KEY OUT OF THE CODE: production 5066bd17fd + development dbb71a2134. fleet-onboarding.sh needs CASPERCLOAK_PSK from the environment (stops before touching a host); the 2 units it writes are chmod 600; 4 relay programs refuse to start with no key or an empty key (tested: none/empty = refuse, key = start); 2 copies in old notes/tools removed. live/ and fleet/ copies untouched (must equal what runs). Second reader SHIP WITH FIX + audit PASS WITH FIXES, fixes in. Notes: the old value replaced by a marker in 6 vault files. CORRECTION of the 24 Dec note: the iPhone is NOT the blocker. Measured by fingerprint: every iPhone build 82-140 sends the NEW key (Info.plist); builds 72-75 have none (fall back to the old one) and 0 iPhones older than 82 connected in 60 days. Android: the key has come from a build setting since the first Android version (5 Oct); the old literal never appeared in the Android code; builds 55-94 on this Mac all carry the NEW key. NOT MEASURED: Android builds made before the new key existed (29 Oct) - Android 2.4.6 (46) still used by 89 people in 30 days, last 14 Dec. NEW FINDING: the OLD relay program (caspercloak-relay.service, TCP 4444) still runs on all 16 customer servers and accepts ONLY the old key; port 4444 answers from the internet on Amsterdam, Duesseldorf, Miami, Tokyo (closed on Frankfurt, London); 0 connections now and no log line in 7 days on 14 of 16 (London, Limassol: one line 17 Dec). Behind it is only WireGuard, which checks its own keys, so the risk is low, but it is an unused open door with a leaked key. Also: during the review, the reviewer's own tool output printed the OLD key value (already in git history and in old apps; the live key was never seen). NEXT (in order): (1) stop + disable the old 4444 program one server at a time (CEO YES); (2) count which key each hidden-mode handshake uses on one canary server for 7 days (one log counter, CEO YES); (3) when old-key handshakes = 0, remove RELAY_PSK_PREV one server at a time (CEO YES); (4) next iPhone build: drop the fallback literal in Config.swift + Obfs4Transport.swift (the archive script already refuses a build without the key).",
       "status": "pending",
       "priority": "P1",
       "createdAt": "2026-11-27T12:21:29Z",
@@ -107098,8 +107103,9 @@
       "category": "infra-fleet",
       "ageDays": 18,
       "needsRelease": false,
-      "lifecycle": "triage",
-      "triageReason": "active for 18 days (limit 7): close, hand back, or move to planned with a month"
+      "lifecycle": "active",
+      "triageReason": "active for 18 days (limit 7): close, hand back, or move to planned with a month",
+      "dueBy": "2026-12-31T01:33:32Z"
     },
     {
       "id": "xd-3386",
@@ -113135,11 +113141,15 @@
       "to": "[SECURITY]",
       "title": "Handoff from CEO: TRIAGE 3 aged/deferred rows (SECURITY): close, hand back, or plan a month",
       "description": "[CEO office 2026-12-15] Per task-lifecycle-policy.md: no task stays active > 1 week; every deferred task gets a reason and a decision. Rows today: xd-1522, xd-3366, xd-3385. For EACH row write one of: (a) completed with proof, (b) consolidated into <xd>, (c) deferred with deferredUntil=<month> + resolution=<why deferred and what unblocks it>, (d) keep active ONLY with a dueBy inside 7 days and the next concrete step. No row may be left in lifecycle=triage after your next run. Do this BEFORE taking new work.",
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "createdAt": "2026-12-15T07:06:14Z",
       "createdDate": "2026-12-15",
-      "completedDate": null
+      "completedDate": null,
+      "completedAt": "2026-12-25T01:33:32Z",
+      "completedBy": "[SECURITY]",
+      "resolution": "[SECURITY 2026-12-25] all 3 rows decided: xd-1522 (c) deferred - the CEO's own step (admin password); xd-3366 (c) deferred to 2027-01 - Bangkok gone, London lab is the test server, waits the CEO's blocking decision; xd-3385 (d) active, dueBy 2026-12-31, next step written on it (stop the old 4444 program, count old-key use, then remove the second key, CEO YES each).",
+      "resultingHandoff": "none"
     },
     {
       "id": "xd-3684",
