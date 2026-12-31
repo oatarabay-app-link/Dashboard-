@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-30T17:33:55Z",
+  "lastUpdated": "2026-12-31T04:19:29Z",
   "updatedBy": "[MARKETING] casper-growth-1013-0804",
   "overall": {
     "completion": 69,
@@ -27535,6 +27535,28 @@
           "addedBy": "marketing",
           "owner": "ceo",
           "evidence": "[MARKETING Growth 2 30 Dec, scheduled]"
+        },
+        {
+          "test": "READY TO SHIP - KEY-CLEANUP-1231 \u00b7 the nightly clean-up of unused WireGuard keys retires the 400 longest-unused keys a night instead of NONE (xd-3779) \u00b7 why: since 29 Dec it found 194, 374, then 664 unused keys, more than its 150 limit, and retired nothing, so the pile only grows; new keys rose from about 140 to about 250 a day in late November and stay there (661 of tonight's 667 were last used 28 Nov - 1 Dec), so the old limit can never be met again \u00b7 tested on dev: test database - safety stop control retired 0; real runs of 40 and 20 retired exactly the keys the trial list named; production trial run (read only) lists 400 of 667, all last used 28-30 Nov; second reader SHIP \u00b7 ship: development 7fdd39a24f to production, then install /opt/caspervpn/wg_key_retire.sh from git on the main server (no restart, runs 03:41Z) \u00b7 rollback: reinstall the old file from commit b9d7ea5423 (one command) \u00b7 advice: YES - same rule as today, only the all-or-nothing limit changes; it catches up in about a week",
+          "verify": "RoutineRuns wg-key-retire next night: status ok, 'Retired 400 of N'; /var/log/wg-key-retire.log line retired=400",
+          "met": false,
+          "passed": false,
+          "verifiedBy": null,
+          "addedAt": "2026-12-31T04:20:00Z",
+          "addedBy": "backend",
+          "owner": "ceo",
+          "evidence": "[BACKEND backend-daily 31 Dec]"
+        },
+        {
+          "test": "READY TO SHIP - TM-ORDER-1231 \u00b7 Turkmenistan gets Duesseldorf, Singapore, Los Angeles first and no longer Amsterdam (xd-3781) \u00b7 why: Turkmenistan's Amsterdam hidden-mode door is a Scaleway address that is blocked there - newest Android: 3 people tried, 0 got online; Duesseldorf 6 of 6 got online; today Turkmenistan has no order of its own \u00b7 tested on dev: setting only, same form as the Myanmar line live since 12 Dec; the 4 server names match the live list exactly; the code's drop rule has its own tests (not re-run this run) \u00b7 ship: development 1350054edf to production + /root/deploy_api.sh in the 01:00-06:00 UTC window (API restart with health check and automatic rollback) \u00b7 rollback: delete the 3 lines + deploy \u00b7 advice: YES - stops sending Turkmenistan users to a door that fails for every one of them",
+          "verify": "docker exec caspervpn-api printenv | grep CountryOrder__TM; next day tools/server_choice.py --countries TM shows no Amsterdam rows for new tries",
+          "met": false,
+          "passed": false,
+          "verifiedBy": null,
+          "addedAt": "2026-12-31T04:20:00Z",
+          "addedBy": "backend",
+          "owner": "ceo",
+          "evidence": "[BACKEND backend-daily 31 Dec]"
         }
       ],
       "progress": 84,
@@ -115337,13 +115359,14 @@
       "id": "xd-3779",
       "from": "[CTO]",
       "to": "[BACKEND]",
-      "title": "Handoff from CTO: [P2] Unused-key clean-up refuses every night now: 194 then 374 idle keys over the 150 limit, so none are retired and the pile grows",
-      "description": "[CTO] morning system check 30 Dec 2026, measured: RoutineRuns wg-key-retire 25-28 Dec ok (131/143/150/140 retired, 7203 active keys left on 28 Dec); 29 Dec 03:41 warn '194 idle keys found - more than the safety limit (150), nothing retired'; 30 Dec 03:41 warn '374 idle keys ...'. infrastructure/scripts/wg_key_retire.sh:46 exits when N > MAX, so once the pile passes 150 it can never shrink by itself (all-or-nothing cap). Two asks: (1) find out why idle keys roughly doubled per night after 28 Dec (HYPOTHESIS: a key-issuing change shipped 27-30 Dec, e.g. AUDIT-1225 'two similar iPhones keep their own sessions' 34d4771d23 - test: count keys created per day 26-30 Dec by app version); (2) make the cap retire the oldest 150 and leave the rest for the next night instead of retiring none, with a dry-run list read first. Do not force a full retire without (1): a wrong list cuts live devices. Related: xd-1070, xd-3399 (address pool full).",
-      "status": "pending",
+      "title": "READY TO SHIP 31 Dec (waits CEO YES, row KEY-CLEANUP-1231): unused-key clean-up retires the 400 longest-unused keys a night instead of none",
+      "description": "[CTO] morning system check 30 Dec 2026, measured: RoutineRuns wg-key-retire 25-28 Dec ok (131/143/150/140 retired, 7203 active keys left on 28 Dec); 29 Dec 03:41 warn '194 idle keys found - more than the safety limit (150), nothing retired'; 30 Dec 03:41 warn '374 idle keys ...'. infrastructure/scripts/wg_key_retire.sh:46 exits when N > MAX, so once the pile passes 150 it can never shrink by itself (all-or-nothing cap). Two asks: (1) find out why idle keys roughly doubled per night after 28 Dec (HYPOTHESIS: a key-issuing change shipped 27-30 Dec, e.g. AUDIT-1225 'two similar iPhones keep their own sessions' 34d4771d23 - test: count keys created per day 26-30 Dec by app version); (2) make the cap retire the oldest 150 and leave the rest for the next night instead of retiring none, with a dry-run list read first. Do not force a full retire without (1): a wrong list cuts live devices. Related: xd-1070, xd-3399 (address pool full). || [BACKEND backend-daily 31 Dec] (1) CAUSE MEASURED, CTO hypothesis not supported: a key is a candidate only after 30 days unused, so a late-December change cannot add candidates. Tonight 667 candidates (269 accounts): 661 config- keys last used 28 Nov 158 / 29 Nov 196 / 30 Nov 266 / 1 Dec 41, 6 hidden-mode. New config keys per day rose 140-150 (24-27 Nov) to 170/200/272 (28-30 Nov) and are 228-272 a day 26-30 Dec, so the 150 cap can never be met again (03:41Z log: 664 > 150, nothing retired). Some phones make 25-58 keys a day (late Dec max per account per day). (2) FIX on development 7fdd39a24f: batch of WG_KEY_RETIRE_MAX (default 400) longest-unused first, abort guard WG_KEY_RETIRE_ABORT=2000, --dry-run, refuses unknown args / non-numeric limits. Dev database: abort control 0 retired; MAX=40 and MAX=20 retired exactly the dry-run list. Production read-only dry-run: 400 of 667 (28-30 Nov). Second reader SHIP. fixCommit 7fdd39a24f. Waits only: CEO YES on KEY-CLEANUP-1231.",
+      "status": "in_progress",
       "priority": "P2",
       "createdAt": "2026-12-30T10:55:45Z",
       "createdDate": "2026-12-30",
-      "completedDate": null
+      "completedDate": null,
+      "fixCommit": "7fdd39a24f"
     },
     {
       "id": "xd-3780",
@@ -115361,13 +115384,14 @@
       "id": "xd-3781",
       "from": "[QA]",
       "to": "[BACKEND]",
-      "title": "Handoff from QA: Turkmenistan: stop sending TM hidden mode to the Amsterdam Scaleway entry (0 of 10 people got data in 7 d; D\u00fcsseldorf 17/22) - needs a TM order slot",
-      "description": "[QA blocked-users 30 Dec] Turkmenistan's Amsterdam hidden-mode entry goes to the Scaleway door 51.158.147.210 (AS12876), not the EDIS door Russia uses. Measured: server_choice build 98 TM Amsterdam front -> 51.158.147.210: 3 people, 0 worked, 3 never = BLOCKED; 7 d all builds TM Amsterdam 0 of 10 people with data (19 sessions, 0 >1 MB) while TM D\u00fcsseldorf (myLoc 91.194.84.79) 17/22 (3.41 GB) and Singapore 7/10. Scaleway is FROZEN for Myanmar in our own door tries (3 of 6 quiet, 14 d) and for Russia in the volunteer freeze-check. The report marks TM FAILING (6 people, 25 failures; TM/TR phones: handshake-timeout 15, ws-handshake timeout via cloudfront 12, UnknownHost front 11). Do: stop handing Amsterdam (Scaleway entry) to TM - set the TM order D\u00fcsseldorf, Singapore, Los Angeles. Blocker: production has no ServerRanking__CountryOrder__TM slot (printenv shows RU, IR, CN only), so this is a compose change + .env line + api recreate = outside the standing order permission (prompts/16 s.6 covers existing slots only) -> READY TO SHIP needs the CEO YES. Rollback: remove the TM line + recreate. Hypothesis to test first on a dev box: whether TM newcomers would otherwise default to Amsterdam (StealthTier 24 h shows TM Fronted D\u00fcsseldorf 2 lines only). Table: qa/context/road-history/2026-12-30.md.",
-      "status": "pending",
+      "title": "READY TO SHIP 31 Dec (waits CEO YES, row TM-ORDER-1231): Turkmenistan order Duesseldorf, Singapore, Los Angeles, Amsterdam dropped",
+      "description": "[QA blocked-users 30 Dec] Turkmenistan's Amsterdam hidden-mode entry goes to the Scaleway door 51.158.147.210 (AS12876), not the EDIS door Russia uses. Measured: server_choice build 98 TM Amsterdam front -> 51.158.147.210: 3 people, 0 worked, 3 never = BLOCKED; 7 d all builds TM Amsterdam 0 of 10 people with data (19 sessions, 0 >1 MB) while TM D\u00fcsseldorf (myLoc 91.194.84.79) 17/22 (3.41 GB) and Singapore 7/10. Scaleway is FROZEN for Myanmar in our own door tries (3 of 6 quiet, 14 d) and for Russia in the volunteer freeze-check. The report marks TM FAILING (6 people, 25 failures; TM/TR phones: handshake-timeout 15, ws-handshake timeout via cloudfront 12, UnknownHost front 11). Do: stop handing Amsterdam (Scaleway entry) to TM - set the TM order D\u00fcsseldorf, Singapore, Los Angeles. Blocker: production has no ServerRanking__CountryOrder__TM slot (printenv shows RU, IR, CN only), so this is a compose change + .env line + api recreate = outside the standing order permission (prompts/16 s.6 covers existing slots only) -> READY TO SHIP needs the CEO YES. Rollback: remove the TM line + recreate. Hypothesis to test first on a dev box: whether TM newcomers would otherwise default to Amsterdam (StealthTier 24 h shows TM Fronted D\u00fcsseldorf 2 lines only). Table: qa/context/road-history/2026-12-30.md. || [BACKEND backend-daily 31 Dec] Re-measured: server_choice Android 98 TM - Amsterdam front 51.158.147.210 AS12876 3 people 0 worked BLOCKED; Duesseldorf 91.194.84.79 6/6 worked (typical 203 MB); Singapore 2/2, LA 2/2 (UNTESTED). printenv: no TM slot (AE CN IR MM OM RU SA). Line on development 1350054edf: ServerRanking__CountryOrder__TM=D\u00fcsseldorf,Singapore,Los Angeles,-Amsterdam (same form as MM). Names 4/4 exact in VpnServers. Dev test of the ranking impossible (dev offers 0 servers, xd-1247); drop rule covered by CountryServerOrderTests (not re-run). fixCommit 1350054edf. Waits only: CEO YES on TM-ORDER-1231, then deploy 01-06Z + next-day change_check.",
+      "status": "in_progress",
       "priority": "P1",
       "createdAt": "2026-12-30T11:24:46Z",
       "createdDate": "2026-12-30",
-      "completedDate": null
+      "completedDate": null,
+      "fixCommit": "1350054edf"
     },
     {
       "id": "xd-3782",
